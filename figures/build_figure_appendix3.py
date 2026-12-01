@@ -21,7 +21,7 @@ FIG = RES / "figures"
 d = pd.read_csv(RES / "cost_accuracy_pareto.csv").dropna(subset=["overall_accuracy_ceiling"])
 base = d[(d.meth_cost_ratio == 1.45) & (d.tau == 0.02)].iloc[0]
 
-fig, ax = plt.subplots(figsize=(4.6, 3.4))
+fig, ax = plt.subplots(figsize=(6.0, 2.7))
 cols = {1.2: "#8fb8d8", 1.45: COLOR_INTERNAL, 1.8: "#0b3d66"}
 for r, c in cols.items():
     s = d[d.meth_cost_ratio == r].sort_values("avg_cost_per_patient")
@@ -35,7 +35,7 @@ ax.scatter([1.0], [base.overall_accuracy_floor * 100], marker="s", s=24, color=C
 ax.set_xlim(0.99, 1.4)
 ax.set_xlabel("Mean assay cost per patient (mRNA = 1.0)")
 ax.set_ylabel("Overall accuracy (%)")
-ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=1, frameon=False, handlelength=1.6)
+ax.legend(loc="center left", bbox_to_anchor=(1.03, 0.5), ncol=1, frameon=False, handlelength=1.6)
 for ext in ("png", "svg", "pdf"):
     fig.savefig(FIG / f"figureA3_cost_accuracy.{ext}", bbox_inches="tight")
 plt.close(fig)
