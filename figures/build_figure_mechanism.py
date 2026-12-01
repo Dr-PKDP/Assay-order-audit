@@ -1,7 +1,7 @@
 """
 build_figure_mechanism.py
 
-The cleanest single visual of the paper's mechanism: the standalone Stage-2
+Manuscript Figure 4. The cleanest single visual of the paper's mechanism: the standalone Stage-2
 assay AUC is a constant 0.646, while the AUC of the synthetic averaged partner
 feature built from that same assay climbs with the partner count k, tracking
 the closed-form prediction. Nothing about the assay changed; only the number of
@@ -31,13 +31,13 @@ auc_obs = emp["auc_obs"].to_numpy()
 auc_thy = emp["auc_theory"].to_numpy()
 standalone = 0.646
 
-fig, ax = plt.subplots(figsize=(5.2, 3.6))
+fig, ax = plt.subplots(figsize=(6.4, 2.7))
 ax.axhline(standalone, color=STANDALONE, ls="--", lw=1.8,
-           label="Standalone Stage-2 assay AUC (0.646)")
+           label="Standalone Stage-2\nassay AUC (0.646)")
 ax.plot(k, auc_thy, color=THEORY, lw=1.8, marker="o", ms=4.5,
         label="Predicted: Φ(√k·d/√2)")
 ax.plot(k, auc_obs, color=OBSERVED, lw=0, marker="s", ms=6, mfc="none", mew=1.4, clip_on=False,
-        label="Observed synthetic partner AUC")
+        label="Observed synthetic\npartner AUC")
 
 ax.set_xscale("log")
 ax.set_xticks(k)
@@ -46,7 +46,7 @@ ax.minorticks_off()
 ax.set_xlabel("Partners averaged, $k$")
 ax.set_ylabel("AUC")
 ax.set_ylim(0.55, 1.02)
-ax.legend(frameon=False, fontsize=9, loc="upper center", bbox_to_anchor=(0.5, -0.30), ncol=1)
+ax.legend(frameon=False, fontsize=9, loc="center left", bbox_to_anchor=(1.03, 0.5), ncol=1, handlelength=1.8)
 ax.grid(axis="y", alpha=0.25, lw=0.6)
 
 fig.tight_layout()

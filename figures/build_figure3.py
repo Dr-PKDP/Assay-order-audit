@@ -1,7 +1,7 @@
 """
 build_figure3.py
 
-Manuscript Figure 2: same-label pairing, the attainability bound, and the
+Manuscript Figure 3: same-label pairing, the attainability bound, and the
 single-partner (k = 1) proxy.
   A. Accuracy by confidence-margin subset: mRNA-only; k = 20 same-label
      construction (30-seed mean +/- SD, fixed-seed value marked); bound from
@@ -39,10 +39,13 @@ SUBSETS = [
 plt.rcParams.update({"font.size": 9, "axes.labelsize": 9, "xtick.labelsize": 8,
                      "ytick.labelsize": 8, "legend.fontsize": 7.5})
 
-fig = plt.figure(figsize=(7.6, 2.9))
+H_IN, BOT_IN, TOP_IN = 1.885, 0.62, 0.16
+FIG_H = H_IN + BOT_IN + TOP_IN
+fig = plt.figure(figsize=(7.6, FIG_H))
+AX_B, AX_H = BOT_IN / FIG_H, H_IN / FIG_H
 
 # ---------------------------------------------------------------- Panel A
-ax_a = fig.add_axes([0.07, 0.30, 0.46, 0.65])
+ax_a = fig.add_axes([0.07, AX_B, 0.46, AX_H])
 panel_label(ax_a, "A", x=-0.2, y=1.06)
 x = np.arange(len(SUBSETS))
 w = 0.2
@@ -70,10 +73,10 @@ order = [l.index(t) for t in ["mRNA-only", "Same-label $k$ = 20 (mean \u00b1 SD)
                               "Same-label $k$ = 20, fixed seed", "Bound from \u00ea (95% CI)",
                               "Bound from observed accuracy", "Single-partner $k$ = 1 (mean \u00b1 SD)"]]
 ax_a.legend([h[i] for i in order], [l[i] for i in order], loc="upper center",
-            bbox_to_anchor=(0.5, -0.27), ncol=1, frameon=False, handlelength=1.4, borderaxespad=0)
+            bbox_to_anchor=(0.5, -0.27), ncol=2, frameon=False, handlelength=1.4, columnspacing=1.6, borderaxespad=0)
 
 # ---------------------------------------------------------------- Panel B
-ax_c = fig.add_axes([0.77, 0.30, 0.22, 0.65])
+ax_c = fig.add_axes([0.77, AX_B, 0.22, AX_H])
 panel_label(ax_c, "B", x=-0.95, y=1.06)
 fmd = ablation["fusion_meta_model_design"]
 names = ["mRNA-only", "Average, same-label", "Learned, same-label",

@@ -1,7 +1,7 @@
 """
 build_figure1.py
 
-Figure 1: Classifier performance, calibration, and confidence stratification.
+Manuscript Figure 2: Classifier performance, calibration, and confidence stratification.
   A. Confusion matrices, all 5 internal/external cohort-stage combinations.
   B. Reliability diagrams, internal vs external, both stages.
   C. Accuracy and AUC across all 5 cohorts, with 95% bootstrap CIs.

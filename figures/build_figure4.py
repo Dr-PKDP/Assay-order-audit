@@ -1,7 +1,7 @@
 """
 build_figure4.py
 
-Figure 4: Ablation study -- feature budget and ensemble size.
+Manuscript Figure 5: Ablation study -- feature budget and ensemble size.
   A. Stage-1 accuracy vs top-K selected features.
   B. Stage-1 accuracy vs bootstrap ensemble size.
   C. Stage-2 accuracy vs top-K selected features.
