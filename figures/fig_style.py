@@ -25,6 +25,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 plt.rcParams.update({
+    "svg.fonttype": "none",
     "font.size": 11.5,
     "figure.dpi": 300,
     "savefig.dpi": 300,

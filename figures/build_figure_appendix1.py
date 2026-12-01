@@ -1,48 +1,78 @@
 """
 build_figure_appendix1.py
 
-Appendix Figure A1: the actual seed-level distributions summarized as mean/sd
-in Table 7 and as "mean p=0.571, range 0.020-0.954" in Section 5.5 -- shown
-directly rather than only as summary statistics.
-  A. Distribution of k=1 honest-estimate accuracy across 200 partner-draw
-     seeds, margin<0.6 subset (n=58).
-  B. Distribution of paired DeLong p-values (baseline vs k=1) across 30
-     seeds, same subset.
+Appendix Figure A1: robustness checks (harmonization and leave-one-series-out).
+  A. Stage-1 accuracy and AUC on both external cohorts under self-standardization,
+     FSQN and ComBat (results/harmonization/<cohort>_predictions.csv).
+  B. Leave-one-series-out retrain versus the pooled-training baseline
+     (values printed by analysis/leave_one_series_out.py).
 """
+import numpy as np
+import pandas as pd
 from pathlib import Path
 import sys
-import numpy as np
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from sklearn.metrics import accuracy_score, roc_auc_score
+from matplotlib.patches import Patch
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fig_style import *
 
 ROOT = Path(__file__).resolve().parent.parent
-RES = ROOT / "results"
-FIG = RES / "figures"
+FIG = ROOT / "results" / "figures"
+FIG.mkdir(exist_ok=True, parents=True)
 
-accs_subset = np.load(ROOT / "appendix_seed_accs_subset.npy")
-delong_ps = np.load(ROOT / "appendix_delong_ps.npy")
+METHODS = [("baseline", "Self-standardization", COLOR_REPORTED),
+           ("fsqn", "FSQN", COLOR_HONEST),
+           ("combat", "ComBat", COLOR_INTERNAL)]
+COHORTS = ["GSE118553", "GSE5281"]
 
-fig, axes = plt.subplots(1, 2, figsize=(10, 4.2))
+metrics = {}
+for c in COHORTS:
+    d = pd.read_csv(ROOT / "results" / "harmonization" / f"{c}_predictions.csv")
+    y = d["label"].to_numpy()
+    for m, _, _ in METHODS:
+        p = d[f"{m}_prob"].to_numpy()
+        metrics[(c, m)] = (accuracy_score(y, (p >= 0.5).astype(int)), roc_auc_score(y, p))
 
-ax_a = axes[0]
-panel_label(ax_a, "A")
-ax_a.hist(accs_subset * 100, bins=20, color=COLOR_HONEST, edgecolor="white", alpha=0.9)
-ax_a.axvline(accs_subset.mean() * 100, color=COLOR_REPORTED, ls="--", lw=1.5, label="k=1 seed mean")
-ax_a.axvline(68.97, color=COLOR_INTERNAL, ls=":", lw=1.5, label="mRNA-only baseline")
-ax_a.set_xlabel("k=1 accuracy, margin<0.6 subset (%)")
-ax_a.set_ylabel("Count (of 200 seeds)")
-ax_a.legend(fontsize=8.8, loc="upper left")
+loso = [("Pooled", 0.9656, 0.9930),
+        ("Train GSE44770,\ntest GSE33000", 0.9550, 0.9841),
+        ("Train GSE33000,\ntest GSE44770", 0.9783, 0.9998)]
 
-ax_b = axes[1]
-panel_label(ax_b, "B")
-ax_b.hist(delong_ps, bins=15, color=COLOR_BOUND, edgecolor="white", alpha=0.9)
-ax_b.axvline(0.05, color=COLOR_EXTERNAL, ls="--", lw=1.5, label="α = 0.05")
-ax_b.set_xlabel("Paired DeLong p-value (baseline vs k=1)")
-ax_b.set_ylabel("Count (of 30 seeds)")
-ax_b.legend(fontsize=8.8, loc="upper left")
+fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.9), gridspec_kw={"width_ratios": [1.25, 1]})
+
+ax = axes[0]
+panel_label(ax, "A")
+bw = 0.12
+centers = np.arange(len(COHORTS)) * 1.25
+for i, c in enumerate(COHORTS):
+    for j, (m, _, col) in enumerate(METHODS):
+        acc, auc = metrics[(c, m)]
+        ax.bar(centers[i] + (j - 1) * 2 * bw - bw / 2, acc, width=bw, color=col, alpha=0.95)
+        ax.bar(centers[i] + (j - 1) * 2 * bw + bw / 2, auc, width=bw, color=col, alpha=0.55, hatch="//")
+ax.axhline(0.5, color=COLOR_CHANCE, ls=":", lw=1)
+ax.set_xticks(centers); ax.set_xticklabels(COHORTS)
+ax.set_ylabel("Accuracy or AUC")
+ax.set_ylim(0, 1)
+ax.legend(handles=[Patch(facecolor=col, label=lab) for _, lab, col in METHODS] +
+          [Patch(facecolor="white", edgecolor="black", label="Accuracy (solid)"),
+           Patch(facecolor="white", edgecolor="black", hatch="//", label="AUC (hatched)")],
+          loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3, frameon=False, fontsize=8.5)
+
+ax = axes[1]
+panel_label(ax, "B")
+x = np.arange(len(loso))
+ax.bar(x - 0.18, [r[1] for r in loso], width=0.34, color=COLOR_BOUND, alpha=0.95)
+ax.bar(x + 0.18, [r[2] for r in loso], width=0.34, color=COLOR_BOUND, alpha=0.55, hatch="//")
+ax.set_xticks(x); ax.set_xticklabels([r[0] for r in loso], fontsize=9)
+ax.set_ylabel("Accuracy or AUC")
+ax.set_ylim(0, 1)
+ax.legend(handles=[Patch(facecolor="white", edgecolor="black", label="Accuracy (solid)"),
+                   Patch(facecolor="white", edgecolor="black", hatch="//", label="AUC (hatched)")],
+          loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=2, frameon=False, fontsize=8.5)
 
 fig.tight_layout()
-fig.savefig(FIG / "figureA1_seed_distributions.png", bbox_inches="tight")
-fig.savefig(FIG / "figureA1_seed_distributions.pdf", bbox_inches="tight")
+for ext in ("png", "pdf", "svg"):
+    fig.savefig(FIG / f"figureA1_harmonization_robustness.{ext}", bbox_inches="tight")
 plt.close(fig)
-print("Saved figureA1_seed_distributions.png/.pdf")
+print("Saved figureA1_harmonization_robustness.png/.pdf/.svg")
+for k, v in metrics.items():
+    print(k, "acc=%.4f auc=%.4f" % v)

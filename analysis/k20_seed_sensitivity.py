@@ -2,8 +2,7 @@
 k20_seed_sensitivity.py
 
 THE canonical script for the k=20 same-label partner-draw seed-sensitivity
-check reported in Section 5.4 of the manuscript. The standard convention
-(Section 4.2) draws 20 same-label methylation partners per mRNA sample using
+check. The standard convention draws 20 same-label methylation partners per mRNA sample using
 one fixed random seed and reports the resulting fusion accuracy as if it
 were a single, deterministic number. This script asks the question the
 convention skips: how much does that number move if a different, equally
@@ -11,7 +10,7 @@ arbitrary seed had been drawn instead?
 
 Method: for each of N_SEEDS partner-draw seeds, draw 20 same-label Stage-2
 partners per Stage-1 sample (with replacement, matching the standard
-convention in Section 4.2), average their logits, fit a two-feature logistic
+convention), average their logits, fit a two-feature logistic
 meta-model (mRNA logit, averaged partner logit) by 5-fold stratified CV, and
 record out-of-fold accuracy on both the whole cohort and the margin<0.6
 subset. Both the partner draw and the CV fold assignment are reseeded

@@ -31,12 +31,12 @@ auc_obs = emp["auc_obs"].to_numpy()
 auc_thy = emp["auc_theory"].to_numpy()
 standalone = 0.646
 
-fig, ax = plt.subplots(figsize=(6.6, 3.3))
+fig, ax = plt.subplots(figsize=(5.2, 3.6))
 ax.axhline(standalone, color=STANDALONE, ls="--", lw=1.8,
-           label="Standalone Stage-2 assay AUC (0.646, constant)")
+           label="Standalone Stage-2 assay AUC (0.646)")
 ax.plot(k, auc_thy, color=THEORY, lw=1.8, marker="o", ms=4.5,
-        label=r"Predicted: $\Phi(\sqrt{k}\,d/\sqrt{2})$")
-ax.plot(k, auc_obs, color=OBSERVED, lw=0, marker="s", ms=6, mfc="none", mew=1.6,
+        label="Predicted: Φ(√k·d/√2)")
+ax.plot(k, auc_obs, color=OBSERVED, lw=0, marker="s", ms=6, mfc="none", mew=1.4, clip_on=False,
         label="Observed synthetic partner AUC")
 
 ax.set_xscale("log")
@@ -46,10 +46,10 @@ ax.minorticks_off()
 ax.set_xlabel("Partners averaged, $k$")
 ax.set_ylabel("AUC")
 ax.set_ylim(0.55, 1.02)
-ax.legend(frameon=False, fontsize=9.5, loc="lower right")
+ax.legend(frameon=False, fontsize=9, loc="upper center", bbox_to_anchor=(0.5, -0.30), ncol=1)
 ax.grid(axis="y", alpha=0.25, lw=0.6)
 
 fig.tight_layout()
-for ext in ("png", "pdf"):
+for ext in ("png", "svg", "pdf"):
     fig.savefig(f"results/figures/figure_mechanism_partner_auc.{ext}", bbox_inches="tight")
-print("saved results/figures/figure_mechanism_partner_auc.png/.pdf")
+print("saved results/figures/figure_mechanism_partner_auc.png/.svg/.pdf")

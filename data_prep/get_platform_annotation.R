@@ -6,13 +6,12 @@
 # it. GPL570 is skipped here since the BioMart script already produced that
 # one -- see get_platform_annotation_biomart.py.
 #
-# ---- personal library setup (fixes the "not writable" install error) ----
-# R's default install location under Program Files needs admin rights, which
-# most Windows accounts don't have day to day. This gives R a folder you
-# already own instead, which is the standard fix, not just a workaround.
+# ---- personal library (no administrator rights needed) ----
+# Packages install into a per-user library under the home directory.
+home <- Sys.getenv("HOME", unset = Sys.getenv("USERPROFILE"))
 user_lib <- file.path(
-    Sys.getenv("USERPROFILE"), "Documents", "R", "win-library",
-    paste(R.version$major, strsplit(R.version$minor, "\\.")[[1]][1], sep = ".")
+    home, "R", paste0("library-", R.version$major, ".",
+                      strsplit(R.version$minor, "\\.")[[1]][1])
 )
 if (!dir.exists(user_lib)) {
     dir.create(user_lib, recursive = TRUE)

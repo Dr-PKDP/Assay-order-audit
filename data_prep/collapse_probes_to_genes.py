@@ -13,11 +13,8 @@ Two modes are supported:
     "drop"        -- discard ambiguous probes entirely (default; the safer
                      choice for new analysis, avoids injecting one probe's
                      signal into multiple unrelated gene-level features)
-    "first"       -- keep the first gene listed for each ambiguous probe
-                     (matches how the existing pipeline processed GSE5281's
-                     GPL570 annotation -- use this if you need results
-                     consistent with the manuscript's already-reported
-                     GSE5281 numbers)
+    "first"       -- keep the first gene listed for each ambiguous probe (used
+                     for the GEO-annotation route; see data_prep/README.md)
 
 The annotation files are read positionally (column 0 = probe ID, column 1 =
 gene symbol) rather than by exact header text, since the BioMart and

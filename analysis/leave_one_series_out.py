@@ -5,18 +5,12 @@ True leave-one-series-out test for the Stage-1 primary cohort, which is two
 accessions pooled together (GSE33000, n=467, 66.4% AD; GSE44770, n=230,
 56.1% AD -- different label balance, different accession, same platform).
 
-This needs no new data: gene_data.csv already carries GSM sample IDs, and
-GSM142xxx = GSE33000 / GSM109xxx = GSE44770 was already confirmed against
-the manuscript's reported per-series label counts.
+The series label comes from the GSM prefix in gene_data.csv (GSM142xxx is
+GSE33000, GSM109xxx is GSE44770), so no additional data are needed. Training
+on one series and scoring the other removes any series-identity shortcut that
+a model trained on both series could use.
 
-This is a stronger test than the partial diagnostic already in the
-manuscript's Limitations, which only checks whether a model trained on BOTH
-series performs homogeneously on each -- that can look clean even if the
-model partially uses series identity as a shortcut, since the shortcut was
-available for both series during training. Training on one series and
-scoring an entirely unseen series removes that possibility.
-
-Reuses fit_bootstrap_ensemble/predict_ensemble VERBATIM from
+Reuses fit_bootstrap_ensemble/predict_ensemble unchanged from
 scripts/05_stage1_mrna_model.py.
 
 Usage:

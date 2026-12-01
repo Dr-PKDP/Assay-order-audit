@@ -1,5 +1,5 @@
 """
-bayes_error_corrected_bound.py
+bayes_error_corrected_bound_table11.py
 
 Recomputes the attainability bound using a directly estimated mean posterior
 Bayes error, ehat = mean(min(p_i, 1 - p_i)), in place of (1 - observed
@@ -16,7 +16,7 @@ Both bootstrap resamples propagate uncertainty in the Stage-1 subset and the
 Stage-2 AUC jointly.
 
 Usage:
-    python bayes_error_corrected_bound.py
+    python bayes_error_corrected_bound_table11.py
 """
 import numpy as np
 import pandas as pd
@@ -122,4 +122,4 @@ if __name__ == "__main__":
                      "verdict": verdict})
 
     pd.DataFrame(rows).to_csv("results/bayes_error_corrected_bound_table11.csv", index=False)
-    print("\nWrote results/bayes_error_corrected_bound.csv")
+    print("\nWrote results/bayes_error_corrected_bound_table11.csv")

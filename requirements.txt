@@ -7,5 +7,4 @@ matplotlib>=3.7
 seaborn>=0.12
 pyarrow>=14.0
 pybiomart>=0.2.0    # data_prep/get_platform_annotation_biomart.py
-neuroCombat>=0.2.12  # data_prep/combat_harmonization.py (see its docstring for a
-                     # required numpy compatibility shim -- np.int deprecation)
+neuroCombat>=0.2.12  # data_prep/combat_harmonization.py

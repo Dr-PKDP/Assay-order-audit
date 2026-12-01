@@ -4,7 +4,7 @@ score_fsqn_vs_baseline.py
 Reuses fit_bootstrap_ensemble/predict_ensemble VERBATIM from
 scripts/05_stage1_mrna_model.py, then scores each external cohort two ways:
 
-  BASELINE (self-standardization, the manuscript's "weakest option available"):
+  BASELINE (self-standardization):
       external cohort z-scored against its OWN mean/std, then fed straight to
       each ensemble member's selector + classifier, bypassing that member's
       own fitted StandardScaler. This is exactly what the original external-
@@ -17,17 +17,9 @@ scripts/05_stage1_mrna_model.py, then scores each external cohort two ways:
       comparable scale to what it was fit on, which is the whole point of
       doing FSQN first.
 
-IMPORTANT CAVEAT: this study's original external-cohort processing used the
-old NCBI .annot.gz probe-to-gene format for both GPL570 and GPL10558. That
-exact file is no longer available (see the conversation history -- Thermo
-Fisher and Illumina both discontinued the direct-download pages), so this
-pipeline uses BioMart (GPL570) and Bioconductor's illuminaHumanv4.db
-(GPL10558) instead. The resulting gene sets and probe coverage differ
-somewhat from what produced the manuscript's already-published external
-accuracy figures, so BASELINE here will not exactly reproduce those
-published numbers. What IS a fair, apples-to-apples comparison is BASELINE
-vs FSQN computed under this one consistent pipeline -- that is what this
-script is actually for.
+Probe-to-gene annotation comes from the GEO platform annotation files or,
+with the BioMart route, from Ensembl and Bioconductor (see data_prep/README.md).
+Baseline, FSQN and ComBat are compared under one gene mapping per run.
 
 Usage:
     python score_fsqn_vs_baseline.py \
@@ -158,7 +150,7 @@ def evaluate(y_true, prob):
 
 def gating_check(y_true, prob):
     """Does the confidence margin retain any association with correctness?
-    (the direct test the manuscript's Limitations flags as missing)"""
+    """
     pred = (prob >= 0.5).astype(int)
     correct = (pred == y_true).astype(int)
     margin = 2 * np.abs(prob - 0.5)
@@ -182,6 +174,9 @@ if __name__ == "__main__":
                   help="optional ComBat-harmonized gene-level CSV (genes x samples), "
                        "for a three-way baseline/FSQN/ComBat comparison")
     p.add_argument("--cohort-name", default="external cohort")
+    p.add_argument("--seed", type=int, default=998,
+                  help="bootstrap-ensemble seed (998 for GSE118553, 1998 for GSE5281, as in "
+                       "scripts/05 and scripts/14)")
     p.add_argument("--save-predictions", default=None,
                   help="optional path to save per-sample predictions (sample, label, "
                        "baseline_prob, fsqn_prob, combat_prob) as a CSV -- needed for "
@@ -223,8 +218,8 @@ if __name__ == "__main__":
     X_ext_fsqn = ext_fsqn.loc[ext_base.index, use_features].values
 
     print(f"fitting {N_BOOTSTRAP}-model bootstrap ensemble on {len(use_features)} "
-         f"common genes (seed=998, matching the original script) ...")
-    ensemble = fit_bootstrap_ensemble(X_train_common, y_train, seed=998)
+         f"common genes (seed={args.seed}) ...")
+    ensemble = fit_bootstrap_ensemble(X_train_common, y_train, seed=args.seed)
 
     base_prob, base_unc = score_baseline(ensemble, X_ext_base)
     fsqn_prob, fsqn_unc = score_fsqn(ensemble, X_ext_fsqn)
@@ -255,7 +250,7 @@ if __name__ == "__main__":
             combat_prob, combat_unc = score_fsqn(ensemble, X_ext_combat)
         else:
             X_train_combat = gene[common_features_combat].values
-            ensemble_combat = fit_bootstrap_ensemble(X_train_combat, y_train, seed=998)
+            ensemble_combat = fit_bootstrap_ensemble(X_train_combat, y_train, seed=args.seed)
             combat_prob, combat_unc = score_fsqn(ensemble_combat, X_ext_combat)
         combat_metrics = evaluate(y_ext, combat_prob)
         combat_gating = gating_check(y_ext, combat_prob)
@@ -269,7 +264,7 @@ if __name__ == "__main__":
     print(f"\n{'gating AUC (margin predicts correctness)':<41}" +
          "".join(f"{g:>20.4f}" for _, _, g, _ in methods))
     print("  (0.5 = no association; this is the direct test of whether confidence-gated")
-    print("   ordering would work on this cohort, per Section 6.1/Limitations)")
+    print("   ordering would work on this cohort)")
 
     auc_a, auc_b, z, dl_p = paired_delong(y_ext.astype(float), base_prob, fsqn_prob)
     print(f"\nPaired DeLong test, baseline AUC vs FSQN AUC (same {len(y_ext)} samples):")

@@ -1,43 +1,19 @@
 """
 combat_harmonization.py
 
-Empirical-Bayes batch correction (ComBat, Johnson et al. 2007 -- already
-reference [8] in the manuscript) as an alternative to FSQN for harmonizing
-an external cohort against the primary training panel. Unlike FSQN's
-per-gene distribution mapping, ComBat models a mean (location) and variance
-(scale) batch effect per gene, with empirical-Bayes shrinkage that borrows
-strength across genes -- a different theoretical approach, and the field's
-most standard one, so a null result here closes the harmonization question
-far more convincingly than FSQN alone.
+Empirical-Bayes batch correction (ComBat, Johnson et al. 2007) as an
+alternative to FSQN for harmonizing an external cohort against the primary
+training panel. ComBat models a location and a scale batch effect per gene,
+with empirical-Bayes shrinkage across genes; FSQN instead maps each gene's
+distribution onto the reference distribution.
 
-NO DIAGNOSIS COVARIATE IS USED. An earlier version of this script passed
-each cohort's true diagnosis label as a covariate to "preserve" disease-
-correlated signal during batch correction -- a standard, legitimate ComBat
-usage in other contexts (e.g. batch-correcting a full cohort before
-differential expression analysis, where nothing downstream re-predicts the
-covariate from held-out samples). It is NOT legitimate here: this harmonized
-output is later scored by a classifier trained to predict that same label,
-and ComBat's covariate-preservation mechanism uses each sample's OWN
-covariate value to shape its OWN adjusted expression -- meaning each
-external sample's true label was being baked directly into the features
-used to predict it. This was caught empirically, not just reasoned about:
-a synthetic external cohort built with zero true signal (labels independent
-of expression by construction) still scored well above chance (AUC ~0.63 at
-2,000 genes/300 selected, and presumably higher still at this study's actual
-~13,000-gene scale) after the label-covariate version of this transform --
-proof of leakage, since no real classifier can beat chance on data with no
-signal. Removing the covariate and re-running the same adversarial test
-confirmed the leak closes (see the test suite this script was developed
-against). This version uses batch identity only -- no covariates -- exactly
-matching FSQN's use of no label information at all, for a fair comparison
-between the two methods.
+No diagnosis covariate is used. ComBat's covariate-preservation step would use
+each external sample's own label to shape its adjusted expression, which leaks
+the label into the features that are later scored against it. Batch identity is
+the only model term, matching FSQN, which uses no label information.
 
-Uses neuroCombat rather than the `combat` PyPI package: the latter's
-ref_batch handling has a real indexing bug in the installed version (throws
-IndexError regardless of whether covariates are supplied), verified by
-testing before switching packages. neuroCombat needed one compatibility
-patch (`np.int` -> `int`, a numpy deprecation from 1.20 the package
-predates) -- a safe, well-documented, zero-behavior-change fix.
+Uses neuroCombat, with one compatibility shim (np.int -> int) for a NumPy
+deprecation the package predates.
 
 The training cohort is passed as `ref_batch` so its own distribution is
 preserved (matching FSQN's target-onto-reference direction).
@@ -51,7 +27,7 @@ Usage:
 import argparse
 import os
 import numpy as np
-np.int = int  # neuroCombat compatibility shim -- see module docstring
+np.int = int  # neuroCombat compatibility shim
 
 import pandas as pd
 from neuroCombat import neuroCombat

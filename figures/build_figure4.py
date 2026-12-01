@@ -7,10 +7,9 @@ Figure 4: Ablation study -- feature budget and ensemble size.
   C. Stage-2 accuracy vs top-K selected features.
   D. Stage-2 accuracy vs bootstrap ensemble size.
 
-Replaces: fig9_ablation_study. Reads directly from
-results/ablation_study_summary.json, unchanged by any of this session's
-corrections (Section 5.7's own text already frames these as ordering-across-
-configurations results from a single 5-fold pass, not point estimates).
+Reads results/ablation_study_summary.json (one stratified 5-fold pass per
+configuration, so the panels show ordering across configurations, not point
+estimates).
 """
 import json
 from pathlib import Path

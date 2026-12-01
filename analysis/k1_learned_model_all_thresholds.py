@@ -6,21 +6,9 @@ using the SAME learned 2-feature logistic-regression meta-model as
 k_sweep.py and seed_aware_inference.py -- the method used for every other
 value of k in the partner-count sweep (Table 9).
 
-Background: an earlier version of Table 10 and Table A11 was built from
-k1_honest_estimate.py, which uses simple unweighted logit averaging instead
-of the learned meta-model. That is a genuinely different combination rule
-from the one used at every other k in Table 9 and in Section 5.5's headline
-bootstrap (seed_aware_inference.py), with no stated reason for the switch.
-Cross-checking against Table 9's own k=1 row (68.22%, 30 seeds, learned
-model) confirmed the learned-model numbers are the internally consistent
-ones: they agree with Table 9 to within normal seed-count noise (0.03pp),
-while the simple-averaging numbers differed by 20x that (0.65-0.68pp),
-indicating a genuine method difference rather than noise. This script
-produces the corrected, consistent numbers.
-
-fuse_probs() is copied verbatim from seed_aware_inference.py to guarantee
-identical methodology to what already backs Table 9 and Section 5.5's
-prose, not a reimplementation.
+fuse_probs() is identical to the function in seed_aware_inference.py, so the
+single-partner construction uses the same combination rule as the partner-count
+sweep (k_sweep.py).
 
 Usage:
     python k1_learned_model_all_thresholds.py

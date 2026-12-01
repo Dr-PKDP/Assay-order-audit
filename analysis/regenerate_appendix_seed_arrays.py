@@ -1,19 +1,13 @@
 """
 regenerate_appendix_seed_arrays.py
 
-Regenerates appendix_seed_accs_subset.npy and appendix_delong_ps.npy, which
-back Figure A1, using the learned 2-feature meta-model (fuse_probs, copied
-verbatim from seed_aware_inference.py) instead of the simple unweighted
-logit averaging these arrays previously came from (via k1_honest_estimate.py
-/ k1_significance_test.py). See k1_learned_model_all_thresholds.py for the
-full explanation of why the learned-model version is the internally
-consistent one.
+Regenerates results/appendix_seed_accs_subset.npy and
+results/appendix_delong_ps.npy, which back Appendix Figure A2, using the learned
+2-feature meta-model (fuse_probs, identical to seed_aware_inference.py).
 
 Panel A: per-seed accuracy, margin<0.6 subset, all 200 partner-draw seeds.
-Panel B: paired DeLong p-value (baseline vs k=1), margin<0.6 subset, the
-first 30 partner-draw seeds -- matching the original figure's own seed
-count for this specific panel (a pre-existing design choice, unrelated to
-the method correction).
+Panel B: paired DeLong p-value (baseline vs k=1), margin<0.6 subset, first 30
+partner-draw seeds.
 
 Usage:
     python regenerate_appendix_seed_arrays.py
@@ -112,7 +106,7 @@ if __name__ == "__main__":
         if (seed + 1) % 50 == 0:
             print(f"  seed {seed+1}/200")
     print(f"  mean={accs_subset.mean()*100:.2f}%  sd={accs_subset.std()*100:.2f}")
-    np.save("appendix_seed_accs_subset.npy", accs_subset)
+    np.save("results/appendix_seed_accs_subset.npy", accs_subset)
 
     print("\nPanel B: 30-seed paired DeLong p-values, margin<0.6 (learned meta-model)")
     delong_ps = np.zeros(30)
@@ -121,6 +115,6 @@ if __name__ == "__main__":
         _, _, _, p = paired_delong(y1[mask].astype(float), p1[mask], prob[mask])
         delong_ps[seed] = p
     print(f"  mean p={delong_ps.mean():.3f}  min={delong_ps.min():.3f}  max={delong_ps.max():.3f}")
-    np.save("appendix_delong_ps.npy", delong_ps)
+    np.save("results/appendix_delong_ps.npy", delong_ps)
 
-    print("\nSaved appendix_seed_accs_subset.npy and appendix_delong_ps.npy")
+    print("\nSaved results/appendix_seed_accs_subset.npy and results/appendix_delong_ps.npy")

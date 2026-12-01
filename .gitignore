@@ -1,0 +1,23 @@
+# Raw and processed data are NOT tracked in this repository (1.4 GB total,
+# individual files up to 386 MB, over GitHub's per-file limits).
+# See data/README.md for how to regenerate them from public sources.
+data/raw/
+data/processed/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+venv/
+.venv/
+
+# Logs
+*.log
+!results/harmonization*/*_scores.log
+logs/
+
+# OS / editor cruft
+.DS_Store
+.vscode/
+.idea/

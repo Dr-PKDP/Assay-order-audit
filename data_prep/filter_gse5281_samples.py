@@ -5,8 +5,8 @@ GSE5281 profiles six brain regions across 161 samples, submitted in two
 batches (2006 and 2007) that use inconsistently-cased metadata field values
 ("Organ Region: X" vs "organ region: X") and trailing non-breaking-space
 characters on values. This study's design uses only superior frontal gyrus
-(34 samples: 23 AD, 11 control) -- confirmed by 29 + 5 = 34 across the two
-casing variants, matching the manuscript's reported n.
+(34 samples: 23 AD, 11 control) (29 + 5 = 34 across the two
+casing variants).
 
 Field names confirmed from this series' actual metadata (via
 inspect_sample_metadata.py):
@@ -83,7 +83,7 @@ def filter_samples(matrix_path, out_path):
         if keep:
             diag_counts[d] = diag_counts.get(d, 0) + 1
     print(f"  diagnosis breakdown within Superior Frontal Gyrus: {diag_counts}")
-    print(f"  (manuscript reports n=34: 23 AD, 11 control -- compare against the above)")
+    print(f"  (expected n=34: 23 AD, 11 control)")
 
     keep_cols = [c for c, keep, d in zip(expr.columns, region_mask, diagnosis)
                 if keep and d in ("AD", "control")]

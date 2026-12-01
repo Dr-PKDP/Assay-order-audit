@@ -1,25 +1,18 @@
 """
 download_raw_data.py
 
-Python-native replacement for download_raw_data.sh -- that one needed bash
-(Git Bash / WSL), which isn't available in a plain Windows Command Prompt.
-This uses only urllib, which is part of the Python standard library, so it
-needs no extra install.
+Downloads the GEO series matrices, the GSE134379 supplementary files, the
+platform annotation and manifest files, and the Zenodo gene panel into
+data/raw/ under the filenames the pipeline expects. Only the Python standard
+library is used.
 
-Fetches the six GEO series matrices, the GSE134379 supplementary files, and
-the Zenodo gene panel into data/raw/, under the exact filenames the rest of
-this pipeline expects.
+GEO paths follow NCBI's convention (the containing folder is the accession
+with its last three digits replaced by "nnn"). A file that cannot be fetched,
+for example a 403 from Zenodo, is reported together with the accession page
+from which it can be downloaded manually (FALLBACK_PAGES).
 
-Confidence note: same as before -- the GSE folder-path pattern (drop the
-accession's last 3 digits for the containing folder) is one I verified
-against several worked examples and NCBI's own documented convention, but I
-could not test these specific URLs myself (my environment is blocked from
-reaching ncbi.nlm.nih.gov and zenodo.org). If any single file 404s, the
-GEO accession page's "Series Matrix File(s)" / "Supplementary file" link is
-the reliable fallback for that one file -- see FALLBACK_PAGES at the bottom.
-
-Usage:
-    python download_raw_data.py
+Usage (from the repository root):
+    python data_prep/download_raw_data.py
 """
 import os
 import urllib.request
@@ -42,6 +35,12 @@ FILES = [
      "GSE134379_processedSamples_mtgAD.txt.gz"),
     ("https://ftp.ncbi.nlm.nih.gov/geo/series/GSE134nnn/GSE134379/suppl/GSE134379_processedSamples_mtgND.txt.gz",
      "GSE134379_processedSamples_mtgND.txt.gz"),
+    ("https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL570nnn/GPL570/annot/GPL570.annot.gz",
+     "GPL570.annot.gz"),
+    ("https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL10nnn/GPL10558/annot/GPL10558.annot.gz",
+     "GPL10558.annot.gz"),
+    ("https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL13nnn/GPL13534/suppl/GPL13534_HumanMethylation450_15017482_v.1.1.csv.gz",
+     "GPL13534_manifest.csv.gz"),
     ("https://zenodo.org/records/13933763/files/gene_data.csv",
      "gene_data.csv"),
     ("https://zenodo.org/records/13933763/files/methylation_data.csv",
@@ -55,6 +54,9 @@ FALLBACK_PAGES = {
     "GSE118553": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE118553",
     "GSE5281": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE5281",
     "GSE134379": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE134379",
+    "GPL570": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL570",
+    "GPL10558": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL10558",
+    "GPL13534": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL13534",
     "gene_data.csv": "https://doi.org/10.5281/zenodo.13933763",
     "methylation_data.csv": "https://doi.org/10.5281/zenodo.13933763",
 }

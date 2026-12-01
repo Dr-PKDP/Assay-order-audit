@@ -11,8 +11,7 @@ Replaces: fig2_calibration_reliability, fig3_confusion_matrices,
 fig5_internal_vs_external_validation, fig8_expanded_external_validation,
 fig4_confidence_stratification_vs_sguq.
 
-All data from results/ CSVs and JSONs already in this repo -- no numbers
-invented or estimated.
+All data are read from results/ (prediction CSVs and summary JSONs).
 """
 import json
 import numpy as np
@@ -40,11 +39,11 @@ new_ext = json.load(open(RES / "new_external_validations_summary.json"))
 s1_summary = json.load(open(RES / "stage1_summary.json"))
 s2_summary = json.load(open(RES / "stage2_summary.json"))
 
-fig = plt.figure(figsize=(11, 8.3))
-gs = fig.add_gridspec(2, 2, hspace=0.32, wspace=0.32)
+fig = plt.figure(figsize=(13.2, 6.9))
+gs = fig.add_gridspec(2, 3, height_ratios=[0.5, 1], hspace=0.5, wspace=0.8)
 
 # ---------------------------------------------------------------- Panel A
-ax_a = fig.add_subplot(gs[0, 0])
+ax_a = fig.add_subplot(gs[0, :])
 panel_label(ax_a, "A")
 ax_a.axis("off")
 
@@ -56,24 +55,24 @@ cms = [
     ("GSE134379\n(n=404)", confusion_matrix(s2_ext["label"], s2_ext["ext_pred"])),
 ]
 
-inset_gs = gs[0, 0].subgridspec(1, 5, wspace=0.55)
+inset_gs = gs[0, :].subgridspec(1, 5, wspace=0.9)
 for i, (title, cm) in enumerate(cms):
     axi = fig.add_subplot(inset_gs[0, i])
     axi.imshow(cm, cmap="Blues", vmin=0)
     for r in range(2):
         for c in range(2):
-            axi.text(c, r, str(cm[r, c]), ha="center", va="center", fontsize=8.6,
+            axi.text(c, r, str(cm[r, c]), ha="center", va="center", fontsize=10,
                      color="white" if cm[r, c] > cm.max() / 2 else "black")
-    axi.set_xticks([0, 1]); axi.set_xticklabels(["C", "AD"], fontsize=7.6)
-    axi.set_xlabel(title, fontsize=7.6)
+    axi.set_xticks([0, 1]); axi.set_xticklabels(["C", "AD"], fontsize=9)
+    axi.set_xlabel(title, fontsize=9)
     if i == 0:
-        axi.set_yticks([0, 1]); axi.set_yticklabels(["C", "AD"], fontsize=7.6)
-        axi.set_ylabel("True", fontsize=8.1)
+        axi.set_yticks([0, 1]); axi.set_yticklabels(["C", "AD"], fontsize=9)
+        axi.set_ylabel("True", fontsize=9)
     else:
         axi.set_yticks([])
 
 # ---------------------------------------------------------------- Panel B
-ax_b = fig.add_subplot(gs[0, 1])
+ax_b = fig.add_subplot(gs[1, 0])
 panel_label(ax_b, "B")
 ax_b.plot([0, 1], [0, 1], "k--", lw=0.8, alpha=0.5)
 
@@ -92,11 +91,11 @@ for label, df, prob_col, color, ls in [
 
 ax_b.set_xlabel("Mean predicted probability")
 ax_b.set_ylabel("Observed AD fraction")
-ax_b.legend(loc="upper left", fontsize=8, framealpha=0.9)
+ax_b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1, fontsize=8, frameon=False)
 ax_b.set_xlim(0, 1); ax_b.set_ylim(0, 1)
 
 # ---------------------------------------------------------------- Panel C
-ax_c = fig.add_subplot(gs[1, 0])
+ax_c = fig.add_subplot(gs[1, 1])
 panel_label(ax_c, "C")
 
 cohort_rows = [
@@ -134,10 +133,10 @@ ax_c2.set_ylim(0, 1.05)
 from matplotlib.patches import Patch
 ax_c.legend(handles=[Patch(facecolor="white", edgecolor="black", label="Accuracy (solid)"),
                      Patch(facecolor="white", edgecolor="black", hatch="//", label="AUC (hatched)")],
-           fontsize=7.7, loc="upper right")
+           fontsize=7.7, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=False)
 
 # ---------------------------------------------------------------- Panel D
-ax_d = fig.add_subplot(gs[1, 1])
+ax_d = fig.add_subplot(gs[1, 2])
 panel_label(ax_d, "D")
 ax_d.plot(sweep["tau"], sweep["pct_resolved"] * 100, color=COLOR_INTERNAL, lw=1.8,
          label="This study (n=697)")
@@ -145,15 +144,16 @@ ax_d.axhline(46.23, color=COLOR_EXTERNAL, ls="--", lw=1.3, label="SGUQ, mRNA-onl
 ax_d.axhline(46.23 + 16.04, color=COLOR_STAGE1, ls="--", lw=1.3, label="SGUQ, mRNA+methylation")
 ax_d.set_xlabel("Confidence-margin threshold τ")
 ax_d.set_ylabel("% patients resolved")
-ax_d.legend(fontsize=8.3, loc="lower left")
+ax_d.legend(fontsize=8.3, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1, frameon=False)
 ax_d.set_ylim(0, 105)
 
 fig.savefig(FIG / "figure1_classifier_performance.png", bbox_inches="tight")
 fig.savefig(FIG / "figure1_classifier_performance.pdf", bbox_inches="tight")
+fig.savefig(FIG / "figure1_classifier_performance.svg", bbox_inches="tight")
 plt.close(fig)
-print("Saved figure1_classifier_performance.png/.pdf")
+print("Saved figure1_classifier_performance.png/.pdf/.svg")
 
-# print a data check summary for verification against manuscript Table 3
-print("\nData check against Table 3:")
+# print a data check summary
+print("\nData check:")
 for r in cohort_rows:
     print(f"  {r[0]:<16} acc={r[1]:.4f}  auc={r[2]:.4f}")

@@ -4,8 +4,7 @@ k_sweep_uncertainty.py
 Extends k_sweep.py with:
   - 95% percentile intervals across partner-draw seeds for accuracy at each k
   - explicit comparison of the k-sweep's own k=20 seed-mean against the
-    single-seed headline figure reported in Table 8, so the two are not
-    read as inconsistent
+    single-seed k=20 value used in the main fusion table
 
 Usage:
     python k_sweep_uncertainty.py

@@ -4,8 +4,8 @@ fsqn_harmonization.py
 Feature-specific quantile normalization (FSQN, Franks et al. 2018) and a
 simpler rank-based transform, for harmonizing an external cross-platform
 cohort (GSE118553 on GPL10558, or GSE5281 on GPL570) against the primary
-training cohort's gene expression distribution -- in place of the per-sample
-z-scoring the manuscript's Section 6.1 flags as the weakest available option.
+training cohort's gene expression distribution -- in place of
+per-cohort z-scoring.
 
 FSQN, per gene independently: map each value in the target (external) cohort
 to the reference (training) cohort's distribution for that same gene, via

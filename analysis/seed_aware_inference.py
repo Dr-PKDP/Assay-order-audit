@@ -1,9 +1,9 @@
 """
 seed_aware_inference.py
 
-Replaces the earlier practice of averaging DeLong p-values across
-partner-draw seeds, which is not a valid inferential procedure, with two
-defensible alternatives:
+Seed-aware inference for the k=1 comparison. Averaging DeLong p-values across
+partner-draw seeds is not a valid inferential procedure, so two alternatives
+are used:
 
   (A) Seed-aggregated estimand. Average the k=1 fusion probabilities across
       seeds into one prediction per patient, then run a single paired test

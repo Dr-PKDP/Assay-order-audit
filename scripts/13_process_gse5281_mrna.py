@@ -107,9 +107,10 @@ with gzip.open(RAW / "GPL570.annot.gz", "rt", errors="replace") as f:
         parts = line.split("\t")
         if header is None:
             header = parts
+            sym_col = next((i for i, h in enumerate(header) if h.strip().lower() == "gene symbol"), 2)
             continue
         pid = parts[0]
-        sym = parts[2] if len(parts) > 2 else ""
+        sym = parts[sym_col] if len(parts) > sym_col else ""
         if sym:
             probe2gene[pid] = sym
 

@@ -1,7 +1,7 @@
 """
 sqrtk_simulation_and_controls.py
 
-Three additions requested by review, all separating the pairing-arithmetic
+Two analyses separating the pairing-arithmetic
 MECHANISM from the AD pipeline that illustrates it.
 
 PART A -- Controlled simulation of the sqrt(k) identity.
@@ -19,12 +19,8 @@ PART B -- Empirical variance-vs-k check on the real pipeline.
    pool, testing the mechanism directly rather than only observing that
    accuracy rises with k.
 
-PART C -- Opposite-label and label-permuted pairing controls.
-   Random pairing only asks "does an unrelated partner help?". Drawing the
-   partner from the OPPOSITE class asks the sharper question: is the effect
-   driven by outcome conditioning specifically? If same-label pairing helps and
-   opposite-label pairing systematically hurts, with random pairing in between,
-   the conditioning mechanism is unambiguous.
+Pairing controls (same-, opposite-label, permuted, random, predicted-label)
+are in seed_controls_unified.py.
 
 Usage:
     python sqrtk_simulation_and_controls.py
@@ -169,59 +165,5 @@ if __name__ == "__main__":
                       "auc_theory": round(float(theo_auc(k, d_real)), 4)})
     pd.DataFrame(rowsB).to_csv("results/variance_vs_k_empirical.csv", index=False)
 
-    # ---------------- PART C ----------------
-    print("\n" + "=" * 78)
-    print("PART C -- opposite-label and label-permuted pairing controls (k = 20)")
-    print("=" * 78)
-    p1 = s1["oof_prob"].to_numpy()
-    lg1 = logit(p1)
-    margin = s1["confidence_margin"].to_numpy()
-    base_pred = (p1 > 0.5).astype(int)
-    K = 20
-
-    def run_condition(kind, seed):
-        r = np.random.RandomState(seed)
-        if kind == "same":
-            part = np.array([r.choice(pool[int(yy)], size=K, replace=True).mean() for yy in y1])
-        elif kind == "opposite":
-            part = np.array([r.choice(pool[1 - int(yy)], size=K, replace=True).mean() for yy in y1])
-        elif kind == "permuted":
-            yp = r.permutation(y1)
-            part = np.array([r.choice(pool[int(yy)], size=K, replace=True).mean() for yy in yp])
-        elif kind == "random":
-            part = np.array([r.choice(l2, size=K, replace=True).mean() for _ in y1])
-        else:
-            raise ValueError(kind)
-        X = np.column_stack([lg1, part])
-        skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
-        prob = np.zeros(len(y1))
-        for tr, te in skf.split(X, y1):
-            clf = LogisticRegression(max_iter=1000).fit(X[tr], y1[tr])
-            prob[te] = clf.predict_proba(X[te])[:, 1]
-        return (prob > 0.5).astype(int)
-
-    sub = margin < 0.6
-    base_low = accuracy_score(y1[sub], base_pred[sub]) * 100
-    base_all = accuracy_score(y1, base_pred) * 100
-    print(f"mRNA-only baseline: whole cohort {base_all:.2f}%, margin<0.6 {base_low:.2f}%")
-    print(f"\n{'condition':<20}{'whole cohort':>16}{'margin<0.6':>16}{'delta low-conf':>17}")
-    rowsC = []
-    for kind in ("same", "random", "permuted", "opposite"):
-        aw, al = [], []
-        for rep in range(30):
-            pr = run_condition(kind, 2000 + rep)
-            aw.append(accuracy_score(y1, pr) * 100)
-            al.append(accuracy_score(y1[sub], pr[sub]) * 100)
-        mw, sw = np.mean(aw), np.std(aw)
-        ml, sl = np.mean(al), np.std(al)
-        print(f"{kind:<20}{mw:>10.2f}% ({sw:>4.2f}){ml:>10.2f}% ({sl:>4.2f})"
-              f"{ml - base_low:>+15.2f} pp")
-        rowsC.append({"condition": kind, "k": K, "n_seeds": 30,
-                      "acc_whole_mean_pct": round(float(mw), 2),
-                      "acc_whole_sd_pct": round(float(sw), 2),
-                      "acc_lowconf_mean_pct": round(float(ml), 2),
-                      "acc_lowconf_sd_pct": round(float(sl), 2),
-                      "delta_lowconf_vs_mrna_pp": round(float(ml - base_low), 2)})
-    pd.DataFrame(rowsC).to_csv("results/pairing_controls.csv", index=False)
-    print("\nWrote results/sqrtk_simulation.csv, results/variance_vs_k_empirical.csv, "
-          "results/pairing_controls.csv")
+    print("\nWrote results/sqrtk_simulation.csv and results/variance_vs_k_empirical.csv; "
+          "pairing controls are in seed_controls_unified.py")
