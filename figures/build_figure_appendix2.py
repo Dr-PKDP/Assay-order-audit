@@ -43,6 +43,5 @@ ax_b.legend(fontsize=8.8, loc="upper left")
 
 fig.tight_layout()
 fig.savefig(FIG / "figureA2_seed_distributions.png", bbox_inches="tight")
-fig.savefig(FIG / "figureA2_seed_distributions.pdf", bbox_inches="tight")
 plt.close(fig)
-print("Saved figureA2_seed_distributions.png/.pdf")
+print("Saved figureA2_seed_distributions.png")

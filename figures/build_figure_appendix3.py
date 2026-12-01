@@ -36,7 +36,7 @@ ax.set_xlim(0.99, 1.4)
 ax.set_xlabel("Mean assay cost per patient (mRNA = 1.0)")
 ax.set_ylabel("Overall accuracy (%)")
 ax.legend(loc="center left", bbox_to_anchor=(1.03, 0.5), ncol=1, frameon=False, handlelength=1.6)
-for ext in ("png", "svg", "pdf"):
+for ext in ("png", "svg"):
     fig.savefig(FIG / f"figureA3_cost_accuracy.{ext}", bbox_inches="tight")
 plt.close(fig)
-print("Saved figureA3_cost_accuracy.png/.svg/.pdf")
+print("Saved figureA3_cost_accuracy.png/.svg")

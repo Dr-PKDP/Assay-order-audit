@@ -43,6 +43,5 @@ for ax, letter, data, xkey, xlabel, color in panels:
 
 fig.tight_layout()
 fig.savefig(FIG / "figure4_ablation.png", bbox_inches="tight")
-fig.savefig(FIG / "figure4_ablation.pdf", bbox_inches="tight")
 plt.close(fig)
-print("Saved figure4_ablation.png/.pdf")
+print("Saved figure4_ablation.png")

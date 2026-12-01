@@ -70,9 +70,9 @@ ax.legend(handles=[Patch(facecolor="white", edgecolor="black", label="Accuracy (
           loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=2, frameon=False, fontsize=8.5)
 
 fig.tight_layout()
-for ext in ("png", "pdf", "svg"):
+for ext in ("png", "svg"):
     fig.savefig(FIG / f"figureA1_harmonization_robustness.{ext}", bbox_inches="tight")
 plt.close(fig)
-print("Saved figureA1_harmonization_robustness.png/.pdf/.svg")
+print("Saved figureA1_harmonization_robustness.png/.svg")
 for k, v in metrics.items():
     print(k, "acc=%.4f auc=%.4f" % v)

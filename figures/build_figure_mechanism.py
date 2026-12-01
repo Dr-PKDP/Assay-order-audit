@@ -50,6 +50,6 @@ ax.legend(frameon=False, fontsize=9, loc="center left", bbox_to_anchor=(1.03, 0.
 ax.grid(axis="y", alpha=0.25, lw=0.6)
 
 fig.tight_layout()
-for ext in ("png", "svg", "pdf"):
+for ext in ("png", "svg"):
     fig.savefig(f"results/figures/figure_mechanism_partner_auc.{ext}", bbox_inches="tight")
-print("saved results/figures/figure_mechanism_partner_auc.png/.svg/.pdf")
+print("saved results/figures/figure_mechanism_partner_auc.png/.svg")
