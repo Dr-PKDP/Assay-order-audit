@@ -89,6 +89,12 @@ sfg_meta["label"] = sfg_meta[disease_col].map(label_map)
 print(f"\nFinal SFG AD/control samples: {len(sfg_meta)} -> {sfg_meta['label'].value_counts().to_dict()}")
 
 expr_sfg = expr[sfg_meta.index]
+# GSE5281 values are MAS5 signal on the linear scale; the training features and
+# GSE118553 are on log scales, so the signal is log2-transformed (floored at 1)
+# before probes are averaged within gene.
+if np.nanmax(expr_sfg.values) > 100:
+    expr_sfg = np.log2(expr_sfg.clip(lower=1.0))
+    print("Applied log2 to GSE5281 MAS5 signal")
 
 # --- Probe -> gene symbol map from GPL570 annotation (NCBI .annot format) ---
 probe2gene = {}

@@ -79,7 +79,7 @@ def single_5fold_cv(X, y, n_boot, k, balanced=True, seed=42):
 
 
 print("Loading primary cohorts...")
-gene = pd.read_csv(RAW / "gene_data.csv")
+gene = pd.read_csv(RAW / ("gene_data_unique.csv" if (RAW / "gene_data_unique.csv").exists() else "gene_data.csv"))
 s1_feature_cols = [c for c in gene.columns if c not in ("sample", "label")]
 X1 = gene[s1_feature_cols].values
 y1 = gene["label"].values.astype(int)

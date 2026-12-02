@@ -20,6 +20,8 @@ cd "$(dirname "$0")/.."
 SOURCE="${SOURCE:-primary}"
 MODE="${MODE:-drop}"
 R=data/raw
+GENE=$R/gene_data.csv
+[ -f $R/gene_data_unique.csv ] && GENE=$R/gene_data_unique.csv
 if [ "$SOURCE" = biomart ]; then
   P=data/processed/biomart; O=results/harmonization_biomart
 else
@@ -101,11 +103,11 @@ for c in GSE118553 GSE5281; do
       GSE5281)   labels=$P/GSE5281_sfg_probes_labels.csv ;;
     esac
   fi
-  python data_prep/fsqn_harmonization.py --reference $R/gene_data.csv --reference-transpose \
+  python data_prep/fsqn_harmonization.py --reference $GENE --reference-transpose \
     --target $P/${c}_gene_level.csv --method fsqn --out $P/${c}_gene_level_fsqn.csv
-  python data_prep/combat_harmonization.py --reference $R/gene_data.csv \
+  python data_prep/combat_harmonization.py --reference $GENE \
     --target $P/${c}_gene_level.csv --out $P/${c}_gene_level_combat.csv
-  python analysis/score_fsqn_vs_baseline.py --gene-data $R/gene_data.csv \
+  python analysis/score_fsqn_vs_baseline.py --gene-data $GENE \
     --external-baseline $P/${c}_gene_level.csv --external-fsqn $P/${c}_gene_level_fsqn.csv \
     --external-combat $P/${c}_gene_level_combat.csv --external-labels "$labels" \
     --cohort-name $c --seed $seed --save-predictions $O/${c}_predictions.csv 2>&1 | tee $O/${c}_scores.log

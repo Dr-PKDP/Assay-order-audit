@@ -1,93 +1,86 @@
 """
 build_figure3.py
 
-Manuscript Figure 3: same-label pairing, the attainability bound, and the
-single-partner (k = 1) proxy.
-  A. Accuracy by confidence-margin subset: mRNA-only; k = 20 same-label
-     construction (30-seed mean +/- SD); bound from
-     the estimated posterior Bayes error e-hat with its 95% bootstrap CI
-     (Table 8, "Bound from e-hat"), with the observed-accuracy bound marked;
-     single-partner k = 1 construction (200-seed mean +/- SD, Table 10).
-  B. Fusion meta-model ablation under same-label and random pairing.
+Manuscript Figure 3: accuracy of the same-label construction against the
+number of averaged partners, with the model-implied prediction, and the
+partner-selection contrasts against the matched mRNA-only meta-model.
 
-Sources: results/bayes_error_corrected_bound.csv (bounds and CIs),
-results/k20_seed_sensitivity.csv (30-seed k = 20 means and SDs),
-results/table10_learned_model.csv (k = 1), results/ablation_study_summary.json.
+  A. Margin < 0.6 subset. Same-label construction, 30-seed mean with the
+     2.5-97.5th seed percentile band, against feature-level partner count k;
+     k = 1 fusion probabilities averaged over m draws (prediction-level
+     averaging, x = m); Bayes combination with the known partner likelihood
+     ratio; model-implied accuracy at separation sqrt(k) d; matched mRNA-only
+     meta-model; Eq. 3 bound at the assay's own d with its bootstrap upper limit.
+  B. Difference from the matched mRNA-only meta-model, margin < 0.6, with
+     patient-bootstrap 95% CIs, at k = 20 and at k = 1.
+
+Source: results/fusion_audit/ (analysis/fusion_audit.py).
 """
-import json
-import numpy as np
-from pathlib import Path
 import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fig_style import *
 
 ROOT = Path(__file__).resolve().parent.parent
-RES = ROOT / "results"
-FIG = RES / "figures"
+FA = ROOT / "results" / "fusion_audit"
+FIG = ROOT / "results" / "figures"
+SUB = "margin<0.6"
 
-ablation = json.load(open(RES / "ablation_study_summary.json"))
+ks = pd.read_csv(FA / "k_sweep.csv")
+oc = pd.read_csv(FA / "oracle_combination.csv")
+pa = pd.read_csv(FA / "prediction_aggregation.csv")
+bd = pd.read_csv(FA / "bounds.csv")
+ct = pd.read_csv(FA / "contrasts.csv")
 
-# label, mRNA-only, (unused), k20 30-seed mean, k20 sd,
-# bound from e-hat, CI lo, CI hi, bound from observed accuracy, k1 mean, k1 sd
-SUBSETS = [
-    ("Margin < 0.2", 66.67, 95.83, 88.33, 6.23, 64.15, 57.63, 70.40, 73.62, 64.71, 9.12),
-    ("Margin < 0.4", 70.73, 95.12, 89.27, 5.19, 67.68, 61.88, 73.35, 76.84, 69.59, 5.93),
-    ("Margin < 0.6", 68.97, 93.10, 85.00, 4.82, 71.60, 66.22, 77.00, 75.44, 68.25, 4.31),
-    ("Whole cohort", 96.56, 98.57, 97.91, 0.41, 96.06, 95.07, 96.93, 97.28, 96.49, 0.36),
-]
+same = ks[(ks.condition == "same") & (ks.subset == SUB)].sort_values("k")
+meta = float(ks[(ks.condition == "mrna_meta") & (ks.subset == SUB)].mean_pct.iloc[0])
+o = oc[oc.subset == SUB].sort_values("k")
+p = pa[(pa.subset == SUB) & (pa.draws_averaged.isin([1, 2, 5, 10, 20, 50, 200]))].sort_values("draws_averaged")
+b = bd[(bd.subset == SUB) & (bd.calibration == "raw")].iloc[0]
 
 plt.rcParams.update({"font.size": 9, "axes.labelsize": 9, "xtick.labelsize": 8,
                      "ytick.labelsize": 8, "legend.fontsize": 7.5})
-
-H_IN, BOT_IN, TOP_IN = 1.885, 0.62, 0.16
-FIG_H = H_IN + BOT_IN + TOP_IN
-fig = plt.figure(figsize=(7.6, FIG_H))
-AX_B, AX_H = BOT_IN / FIG_H, H_IN / FIG_H
-
-# ---------------------------------------------------------------- Panel A
-ax_a = fig.add_axes([0.07, AX_B, 0.46, AX_H])
-panel_label(ax_a, "A", x=-0.2, y=1.06)
-x = np.arange(len(SUBSETS))
-w = 0.2
-col = lambda i: [s[i] for s in SUBSETS]
-ek = dict(capsize=2, elinewidth=0.8, ecolor="black")
-
-ax_a.bar(x - 1.5*w, col(1), width=w, color=COLOR_INTERNAL, label="mRNA-only")
-ax_a.bar(x - 0.5*w, col(3), width=w, yerr=col(4), color=COLOR_REPORTED, error_kw=ek,
-         label="Same-label $k$ = 20 (mean ± SD)")
-b = np.array(col(5)); lo = np.array(col(6)); hi = np.array(col(7))
-ax_a.bar(x + 0.5*w, b, width=w, yerr=[b - lo, hi - b], color=COLOR_BOUND, error_kw=ek,
-         label="Bound from ê (95% CI)")
-ax_a.scatter(x + 0.5*w, col(8), marker="D", s=12, facecolor="white", edgecolor="black",
-             zorder=5, lw=0.8, label="Bound from observed accuracy")
-ax_a.bar(x + 1.5*w, col(9), width=w, yerr=col(10), color=COLOR_HONEST, error_kw=ek,
-         label="Single-partner $k$ = 1 (mean ± SD)")
-ax_a.set_xticks(x)
-ax_a.set_xticklabels([s[0].replace(" ", "\n", 1) if s[0].startswith("Whole") else s[0].replace("Margin ", "Margin\n") for s in SUBSETS])
-ax_a.set_ylabel("Accuracy (%)")
-ax_a.set_ylim(40, 102)
-h, l = ax_a.get_legend_handles_labels()
-order = [l.index(t) for t in ["mRNA-only", "Same-label $k$ = 20 (mean \u00b1 SD)",
-                              "Bound from \u00ea (95% CI)",
-                              "Bound from observed accuracy", "Single-partner $k$ = 1 (mean \u00b1 SD)"]]
-ax_a.legend([h[i] for i in order], [l[i] for i in order], loc="upper center",
-            bbox_to_anchor=(0.5, -0.27), ncol=2, frameon=False, handlelength=1.4, columnspacing=1.6, borderaxespad=0)
+fig = plt.figure(figsize=(7.6, 3.2))
+ax = fig.add_axes([0.075, 0.36, 0.50, 0.60])
+panel_label(ax, "A", x=-0.2, y=1.04)
+ax.fill_between(same.k, same.seed_p2_5, same.seed_p97_5, color=COLOR_REPORTED, alpha=0.25, lw=0)
+ax.plot(same.k, same.mean_pct, "-o", color="black", ms=3.5, lw=1.2, label="Same-label, feature-level $k$")
+ax.plot(p.draws_averaged, p.mean_pct, "--s", color=COLOR_STAGE2, ms=3, lw=1.1,
+        label="$k$ = 1, prediction-level ($m$ draws)")
+ax.plot(o.k, o.bayes_combination_pct, ":^", color=COLOR_STAGE1, ms=3.5, lw=1.1, label="Bayes combination")
+ax.plot(o.k, o.exact_prediction_pct, "-", color=COLOR_BOUND, lw=1.3, label="Model-implied at $\\sqrt{k}\\,d$")
+ax.axhline(meta, color="black", lw=0.8, ls="-.", label="Matched mRNA-only")
+ax.axhspan(b.bound_d, b.bound_d_ci_hi, color=COLOR_BOUND, alpha=0.12, lw=0)
+ax.axhline(b.bound_d, color=COLOR_BOUND, lw=0.8, ls="--", label="Eq. 3 bound at $d$")
+ax.set_xscale("log")
+ax.set_xticks([1, 2, 5, 10, 20, 50, 200])
+ax.set_xticklabels(["1", "2", "5", "10", "20", "50", "200"])
+ax.set_xlabel("Partners averaged ($k$ or $m$)")
+ax.set_ylabel("Accuracy, margin < 0.6 (%)")
+ax.set_ylim(60, 100)
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, frameon=False, handlelength=2.2, columnspacing=1.2, borderaxespad=0)
 
 # ---------------------------------------------------------------- Panel B
-ax_c = fig.add_axes([0.77, AX_B, 0.22, AX_H])
-panel_label(ax_c, "B", x=-0.95, y=1.06)
-fmd = ablation["fusion_meta_model_design"]
-names = ["mRNA-only", "Average, same-label", "Learned, same-label",
-         "Average, random", "Learned, random"]
-accs = [d["accuracy"] * 100 for d in fmd]
-colors_c = [COLOR_INTERNAL if "no fusion" in d["name"] else
-            (COLOR_REPORTED if "CEILING" in d["name"] else COLOR_HONEST) for d in fmd]
-yy = np.arange(len(fmd))[::-1]
-ax_c.barh(yy, accs, color=colors_c, height=0.62)
-ax_c.set_yticks(yy)
-ax_c.set_yticklabels(names)
-ax_c.set_xlabel("Accuracy (%)")
-ax_c.set_xlim(94, 100)
+axb = fig.add_axes([0.80, 0.36, 0.19, 0.60])
+panel_label(axb, "B", x=-0.75, y=1.04)
+rules = [("same", "Same-label"), ("opposite", "Opposite-label"), ("permuted", "Label-permuted"),
+         ("random", "Random"), ("predicted", "Predicted-label"), ("gaussian", "Gaussian")]
+yy = np.arange(len(rules))[::-1]
+for kval, off, mk, col in ((20, 0.15, "o", "black"), (1, -0.15, "D", COLOR_STAGE2)):
+    for (c, _), yv in zip(rules, yy):
+        r = ct[(ct.condition == c) & (ct.k == kval) & (ct.reference == "meta") & (ct.subset == SUB)].iloc[0]
+        axb.errorbar(r.delta_pp, yv + off, xerr=[[r.delta_pp - r.ci95_lo], [r.ci95_hi - r.delta_pp]],
+                     fmt=mk, color=col, ms=3.5, elinewidth=0.9, capsize=1.5,
+                     label=f"$k$ = {kval}" if c == "same" else None)
+axb.axvline(0, color=COLOR_CHANCE, lw=0.8)
+axb.set_yticks(yy)
+axb.set_yticklabels([r[1] for r in rules])
+axb.set_xlabel("Δ accuracy vs. matched\nmRNA-only (pp)")
+axb.legend(loc="upper center", bbox_to_anchor=(0.35, -0.33), ncol=2, frameon=False, handlelength=1.0, borderaxespad=0)
 
 for ext in ("png", "svg"):
     fig.savefig(FIG / f"figure3_fusion_bound.{ext}", bbox_inches="tight")

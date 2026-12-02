@@ -5,7 +5,7 @@ Manuscript Figure 2: Classifier performance, calibration, and confidence stratif
   A. Confusion matrices, all 5 internal/external cohort-stage combinations.
   B. Reliability diagrams, internal vs external, both stages.
   C. Accuracy and AUC across all 5 cohorts, with 95% bootstrap CIs.
-  D. Stage-1 resolution rate vs confidence threshold, vs SGUQ (ROSMAP).
+  D. Stage-1 resolution rate and accuracy among resolved samples vs confidence threshold.
 
 Replaces: fig2_calibration_reliability, fig3_confusion_matrices,
 fig5_internal_vs_external_validation, fig8_expanded_external_validation,
@@ -139,19 +139,19 @@ ax_c.legend(handles=[Patch(facecolor="white", edgecolor="black", label="Accuracy
 ax_d = fig.add_subplot(gs[1, 2])
 panel_label(ax_d, "D")
 ax_d.plot(sweep["tau"], sweep["pct_resolved"] * 100, color=COLOR_INTERNAL, lw=1.8,
-         label="This study (n=697)")
-ax_d.axhline(46.23, color=COLOR_EXTERNAL, ls="--", lw=1.3, label="SGUQ, mRNA-only")
-ax_d.axhline(46.23 + 16.04, color=COLOR_STAGE1, ls="--", lw=1.3, label="SGUQ, mRNA+methylation")
+         label="Samples resolved")
+if "accuracy_if_resolved" in sweep.columns:
+    ax_d.plot(sweep["tau"], sweep["accuracy_if_resolved"] * 100, color=COLOR_STAGE1, lw=1.5, ls="--",
+              label="Accuracy among resolved")
 ax_d.set_xlabel("Confidence-margin threshold τ")
-ax_d.set_ylabel("% patients resolved")
+ax_d.set_ylabel("Percent")
 ax_d.legend(fontsize=8.3, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1, frameon=False)
 ax_d.set_ylim(0, 105)
 
 fig.savefig(FIG / "figure1_classifier_performance.png", bbox_inches="tight")
-fig.savefig(FIG / "figure1_classifier_performance.pdf", bbox_inches="tight")
 fig.savefig(FIG / "figure1_classifier_performance.svg", bbox_inches="tight")
 plt.close(fig)
-print("Saved figure1_classifier_performance.png/.pdf/.svg")
+print("Saved figure1_classifier_performance.png/.svg")
 
 # print a data check summary
 print("\nData check:")

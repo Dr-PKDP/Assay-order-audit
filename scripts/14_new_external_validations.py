@@ -89,7 +89,7 @@ print("=" * 70)
 print("STAGE-1 second external validation: GSE5281 (SFG, n=34)")
 print("=" * 70)
 
-gene = pd.read_csv(RAW / "gene_data.csv")
+gene = pd.read_csv(RAW / ("gene_data_unique.csv" if (RAW / "gene_data_unique.csv").exists() else "gene_data.csv"))
 feature_cols = [c for c in gene.columns if c not in ("sample", "label")]
 X_full = gene[feature_cols].values
 y_full = gene["label"].values.astype(int)

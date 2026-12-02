@@ -21,3 +21,6 @@ logs/
 .DS_Store
 .vscode/
 .idea/
+
+# Rerun packages
+revision_reruns_results.tar.gz

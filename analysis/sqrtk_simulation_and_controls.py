@@ -20,7 +20,7 @@ PART B -- Empirical variance-vs-k check on the real pipeline.
    accuracy rises with k.
 
 Pairing controls (same-, opposite-label, permuted, random, predicted-label)
-are in seed_controls_unified.py.
+are in fusion_audit.py.
 
 Usage:
     python sqrtk_simulation_and_controls.py
@@ -166,4 +166,4 @@ if __name__ == "__main__":
     pd.DataFrame(rowsB).to_csv("results/variance_vs_k_empirical.csv", index=False)
 
     print("\nWrote results/sqrtk_simulation.csv and results/variance_vs_k_empirical.csv; "
-          "pairing controls are in seed_controls_unified.py")
+          "pairing controls are in fusion_audit.py.)

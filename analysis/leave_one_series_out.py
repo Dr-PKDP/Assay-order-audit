@@ -17,6 +17,7 @@ Usage:
     python leave_one_series_out.py --gene-data data/raw/gene_data.csv
 """
 import argparse
+from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy.stats import norm
@@ -153,17 +154,28 @@ if __name__ == "__main__":
     is_gse44770 = ~is_gse33000
     print(f"  GSE33000: {is_gse33000.sum()} samples   GSE44770: {is_gse44770.sum()} samples")
 
-    m1, prob1, y1 = run_direction(gene, feature_cols, "GSE44770", is_gse44770,
-                                  "GSE33000", is_gse33000, seed=101)
-    m2, prob2, y2 = run_direction(gene, feature_cols, "GSE33000", is_gse33000,
-                                  "GSE44770", is_gse44770, seed=102)
+    # Brains profiled in both series (results/donor_overlap.csv) are removed from
+    # the test series in each direction, so no test brain is seen in training.
+    dup_path = Path(__file__).resolve().parents[1] / "results" / "donor_overlap.csv"
+    dup44, dup33 = set(), set()
+    if dup_path.exists():
+        d = pd.read_csv(dup_path)
+        d = d[d["duplicate"]]
+        dup44, dup33 = set(d["gse44770"]), set(d["best_gse33000"])
+        print(f"  removing {len(dup44)} shared brains from each test series")
+    test33 = is_gse33000 & ~gene["sample"].isin(dup33)
+    test44 = is_gse44770 & ~gene["sample"].isin(dup44)
 
-    print(f"\n=== Summary ===")
-    print(f"{'direction':<28}{'accuracy':>10}{'AUC':>10}{'Brier':>10}")
-    print(f"{'train GSE44770->test GSE33000':<28}{m1['accuracy']:>10.4f}"
-         f"{m1['auc']:>10.4f}{m1['brier']:>10.4f}")
-    print(f"{'train GSE33000->test GSE44770':<28}{m2['accuracy']:>10.4f}"
-         f"{m2['auc']:>10.4f}{m2['brier']:>10.4f}")
-    print(f"\n(compare against the pooled-training internal accuracy of 0.9656, AUC 0.993")
-    print(f" already reported -- a large drop here would indicate the pooled model")
-    print(f" partly relies on series identity rather than pure biology)")
+    m1, prob1, y1 = run_direction(gene, feature_cols, "GSE44770", is_gse44770,
+                                  "GSE33000", test33, seed=101)
+    m2, prob2, y2 = run_direction(gene, feature_cols, "GSE33000", is_gse33000,
+                                  "GSE44770", test44, seed=102)
+
+    rows = []
+    for name, m, n in (("train GSE44770, test GSE33000", m1, int(test33.sum())),
+                       ("train GSE33000, test GSE44770", m2, int(test44.sum()))):
+        rows.append({"direction": name, "n_test": n, "shared_brains_removed": len(dup44),
+                     **{k: round(float(v), 4) for k, v in m.items()}})
+    out = pd.DataFrame(rows)
+    out.to_csv(Path(__file__).resolve().parents[1] / "results" / "leave_one_series_out.csv", index=False)
+    print(out.to_string(index=False))

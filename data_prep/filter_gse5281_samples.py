@@ -31,6 +31,7 @@ Usage:
 import argparse
 import os
 import re
+import numpy as np
 import pandas as pd
 from read_series_matrix import read_series_matrix
 
@@ -91,6 +92,11 @@ def filter_samples(matrix_path, out_path):
                    for c, keep, d in zip(expr.columns, region_mask, diagnosis)
                    if keep and d in ("AD", "control")}
     out_df = expr[keep_cols]
+    # MAS5 signal is on the linear scale; log2 it (floored at 1) so that probe
+    # averaging and harmonization operate on the same scale as the other cohorts.
+    if np.nanmax(out_df.values) > 100:
+        out_df = np.log2(out_df.clip(lower=1.0))
+        print("  applied log2 to MAS5 signal")
     print(f"  final AD+control set: {out_df.shape[1]} samples")
 
     out_dir = os.path.dirname(out_path)

@@ -22,7 +22,7 @@ python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Python 3.10 or later. Data download and preparation are described in `data/README.md` and `data_prep/README.md`. Scripts use NumPy seed 42 unless a script sets a seed count.
+Python 3.10 or later. The fusion-layer outputs in `results/fusion_audit/` were produced with Python 3.13, NumPy 2.5.3, SciPy 1.18.1, scikit-learn 1.9.1, pandas 3.0.5 and statsmodels 0.15.0. Data download and preparation are described in `data/README.md` and `data_prep/README.md`. Scripts use NumPy seed 42 unless a script sets a seed count.
 
 ## Pipeline
 
@@ -50,18 +50,16 @@ Run from the repository root, in this order.
 
 | Script | Output |
 |---|---|
-| `bayes_error_corrected_bound.py`, `bayes_error_corrected_bound_table11.py` | Attainability bound with bootstrap interval; observed-accuracy sensitivity version |
-| `k_sweep.py`, `k_sweep_uncertainty.py` | Partner-count sweep, k = 1 to 50, with seed intervals |
-| `k20_seed_sensitivity.py` | Seed distribution at k = 20 |
-| `seed_aware_inference.py`, `k1_learned_model_all_thresholds.py` | Single-partner (k = 1) inference and equivalence tests |
-| `regenerate_appendix_seed_arrays.py` | Per-seed arrays for Appendix Figure A2 |
-| `seed_controls_unified.py` | Same-label, opposite-label, label-permuted, random and predicted-label pairing |
-| `gaussian_partner_checks.py`, `sqrtk_simulation_and_controls.py` | Gaussian partner prediction and sqrt(k) simulations |
-| `recalibrated_bound.py` | Bound under cross-fitted Platt and isotonic recalibration |
-| `multiple_comparison_correction_v2.py` | Holm and Benjamini-Hochberg correction |
+| `fusion_audit.py` | Every fusion-layer table from the two out-of-fold files (`results/fusion_audit/`): partner-count sweep, partner controls against the matched mRNA-only meta-model with patient-bootstrap intervals, single-partner inference, prediction-level averaging, model-implied accuracy and Eq. 3 bound (raw, Platt, isotonic), Bayes combination, Stage-2 variance check, DeLong calibration |
+| `gaussian_partner_checks.py` | Controlled simulation of the identity with Gaussian and Gamma(2) scores |
+| `sqrtk_simulation_and_controls.py` | Variance against partner count on the Stage-2 pool; finite-pool simulation |
+| `multiple_comparison_correction_v2.py` | Holm and Benjamini-Hochberg correction of the harmonization tests under both probe-to-gene mappings |
 | `calibration_metrics.py`, `calibration_metrics_ci.py` | Calibration slope, intercept, ECE, ICI |
-| `leave_one_series_out.py` | Leave-one-series-out retrain |
+| `leave_one_series_out.py` | Leave-one-series-out retrain, excluding brains profiled in both series |
+| `methylation_feature_audit.py` | Audit of the methylation feature matrix; GSE134379 under the TSS1500 rule |
 | `score_fsqn_vs_baseline.py` | Baseline, FSQN and ComBat scoring on the external cohorts |
+
+**Reruns that need the raw matrices.** `bash scripts/run_revision_reruns.sh` (inside tmux) detects brains profiled in both GSE33000 and GSE44770 (`data_prep/donor_overlap.py`), keeps one profile per brain, log2-transforms the GSE5281 MAS5 signal, reruns the classifiers, harmonization and external validation, audits the methylation features, tabulates age and sex (`data_prep/demographics.py`), regenerates every fusion table, and packs `results/` with the logs into `revision_reruns_results.tar.gz`.
 
 **4. Figures**
 

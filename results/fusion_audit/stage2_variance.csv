@@ -1,0 +1,8 @@
+var_ad,var_control,ratio,levene_p,auc_binormal_uv,subset,bound_equal_var,bound_unequal_var,exact_unequal_var
+0.558,1.049,0.532,0.0008,0.6421,,,,
+,,,,,margin<0.2,64.15,65.62,61.83
+,,,,,margin<0.4,67.68,69.01,64.7
+,,,,,margin<0.6,71.6,72.77,68.51
+,,,,,margin<0.8,78.38,79.27,75.47
+,,,,,margin<0.9,84.18,84.84,81.84
+,,,,,whole,96.06,96.23,95.42

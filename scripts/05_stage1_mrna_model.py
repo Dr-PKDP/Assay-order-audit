@@ -28,7 +28,7 @@ N_SPLITS = 5
 N_REPEATS = 5
 
 print("Loading primary mRNA cohort (Zenodo AE-Trans gene_data.csv: GSE33000+GSE44770)...")
-gene = pd.read_csv(RAW / "gene_data.csv")
+gene = pd.read_csv(RAW / ("gene_data_unique.csv" if (RAW / "gene_data_unique.csv").exists() else "gene_data.csv"))
 feature_cols = [c for c in gene.columns if c not in ("sample", "label")]
 X = gene[feature_cols].values
 y = gene["label"].values.astype(int)

@@ -1,0 +1,13 @@
+subset,calibration,upper_limit,draws_above_bound_ci_hi,draws_above_exact_ci_hi,n_draws
+margin<0.2,raw,70.06,30,30,30
+margin<0.2,platt,70.5,30,30,30
+margin<0.2,isotonic,80.61,26,27,30
+margin<0.4,raw,73.55,30,30,30
+margin<0.4,platt,74.9,30,30,30
+margin<0.4,isotonic,82.08,28,29,30
+margin<0.6,raw,77.18,29,30,30
+margin<0.6,platt,78.87,28,29,30
+margin<0.6,isotonic,82.99,19,29,30
+whole,raw,96.92,29,30,30
+whole,platt,97.6,24,29,30
+whole,isotonic,98.26,7,19,30
