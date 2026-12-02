@@ -112,12 +112,14 @@ def partners(kind, k, y1, base_pred, pool, l2, rng, gauss_d=None):
     raise ValueError(kind)
 
 
-def fuse(X, y1, seed):
+def fuse(X, y1, seed, C=1.0):
+    """Logistic meta-model, stratified 5-fold CV; C = 1 is the default L2
+    penalty used throughout, C = 1e6 is effectively unregularised."""
     X = X.reshape(len(y1), -1)
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
     prob = np.zeros(len(y1))
     for tr, te in skf.split(X, y1):
-        prob[te] = LogisticRegression(max_iter=1000).fit(X[tr], y1[tr]).predict_proba(X[te])[:, 1]
+        prob[te] = LogisticRegression(C=C, max_iter=5000).fit(X[tr], y1[tr]).predict_proba(X[te])[:, 1]
     return prob
 
 
@@ -188,7 +190,7 @@ if __name__ == "__main__":
     # per-patient correctness, stored per (condition, k) as seeds x patients
     correct = {}
 
-    def run(cond, k, seeds):
+    def run(cond, k, seeds, C=1.0):
         mat = np.zeros((len(seeds), len(y1)), dtype=np.int8)
         probs = np.zeros((len(seeds), len(y1)))
         for i, s in enumerate(seeds):
@@ -196,28 +198,35 @@ if __name__ == "__main__":
             if cond == "mrna_meta":
                 X = l1
             else:
-                part = partners(cond, k, y1, base_pred, pool, l2, rng, gauss_d=d)
+                part = partners(cond.replace("_unreg", ""), k, y1, base_pred, pool, l2, rng, gauss_d=d)
                 X = np.column_stack([l1, part])
-            pr = fuse(X, y1, s)
+            pr = fuse(X, y1, s, C=C)
             probs[i] = pr
             mat[i] = ((pr > 0.5).astype(int) == y1)
         return mat, probs
 
     # k-sweep (same-label and Gaussian), controls at k = 20 and k = 1
-    jobs = [("same", k) for k in K_VALUES] + [("gaussian", k) for k in K_VALUES]
+    # k = 1 arms use 200 seeds (seeds 0-29 are the first 30 rows, identical to
+    # a 30-seed run); k > 1 arms use 30 seeds.
+    jobs = [("same", k) for k in K_VALUES if k > 1] + [("gaussian", k) for k in K_VALUES if k > 1]
     jobs += [(c, CONTROL_K) for c in ("opposite", "permuted", "random", "predicted")]
-    jobs += [(c, 1) for c in ("opposite", "permuted", "random", "predicted")]
     for c, k in jobs:
         correct[(c, k)], _ = run(c, k, SEEDS)
+    for c in ("opposite", "permuted", "random", "predicted", "gaussian"):
+        correct[(c, 1)], _ = run(c, 1, SEEDS_K1)
     correct[("mrna_meta", 0)], _ = run("mrna_meta", 0, SEEDS)
     k1_mat, k1_probs = run("same", 1, SEEDS_K1)
+    correct[("same", 1)] = k1_mat
     mm200, _ = run("mrna_meta", 0, SEEDS_K1)
+    for k in K_VALUES:
+        correct[("same_unreg", k)], _ = run("same_unreg", k, SEEDS, C=1e6)
     raw_correct = (base_pred == y1).astype(float)
 
     rows = []
     for (c, k), mat in correct.items():
+        mat30 = mat[:len(SEEDS)]
         for name, mk in subsets.items():
-            a = mat[:, mk].mean(axis=1) * 100
+            a = mat30[:, mk].mean(axis=1) * 100
             rows.append({"condition": c, "k": k, "subset": name, "n": int(mk.sum()),
                          "mean_pct": round(a.mean(), 2), "sd_pct": round(a.std(ddof=1), 2),
                          "seed_p2_5": round(pct(a, 2.5), 2), "seed_p97_5": round(pct(a, 97.5), 2)})
@@ -228,18 +237,27 @@ if __name__ == "__main__":
                      "seed_p2_5": round(pct(a, 2.5), 2), "seed_p97_5": round(pct(a, 97.5), 2)})
         rows.append({"condition": "mrna_raw", "k": 0, "subset": name, "n": int(mk.sum()),
                      "mean_pct": round(raw_correct[mk].mean() * 100, 2)})
+        a = mm200[:, mk].mean(axis=1) * 100
+        rows.append({"condition": "mrna_meta_200seeds", "k": 0, "subset": name, "n": int(mk.sum()),
+                     "mean_pct": round(a.mean(), 2), "sd_pct": round(a.std(ddof=1), 2),
+                     "seed_p2_5": round(pct(a, 2.5), 2), "seed_p97_5": round(pct(a, 97.5), 2)})
     pd.DataFrame(rows).to_csv(OUT / "k_sweep.csv", index=False)
 
     # contrasts with patient bootstrap (per-patient seed-mean correctness)
-    def boot_contrast(a_pp, b_pp, mk, n_boot=N_BOOT, level=95):
+    def boot_contrast(a_pp, b_pp, mk, key, n_boot=N_BOOT, level=95):
+        """Patient bootstrap of the mean per-sample difference. The resampling
+        stream is seeded by the comparison key, so a given comparison has the
+        same replicates wherever it is reported (95% and 90% intervals included)."""
         idx = np.where(mk)[0]
         diff = (a_pp - b_pp)[idx]
-        bs = np.array([diff[rng_boot.integers(0, len(idx), len(idx))].mean() for _ in range(n_boot)])
+        rb = np.random.default_rng(zlib.crc32(key.encode()))
+        bs = np.array([diff[rb.integers(0, len(idx), len(idx))].mean() for _ in range(n_boot)])
         lo, hi = (100 - level) / 2, 100 - (100 - level) / 2
         return diff.mean() * 100, pct(bs, lo) * 100, pct(bs, hi) * 100, bs.std(ddof=1) * 100
 
     pp = {key: m.mean(axis=0) for key, m in correct.items()}
     pp_meta = pp[("mrna_meta", 0)]
+    pp_meta200 = mm200.mean(axis=0)
     crows = []
     comparisons = [(("same", 20), "raw"), (("opposite", 20), "raw"), (("permuted", 20), "raw"),
                    (("random", 20), "raw"), (("predicted", 20), "raw"),
@@ -250,9 +268,11 @@ if __name__ == "__main__":
                    (("opposite", 1), "meta"), (("random", 1), "meta"), (("permuted", 1), "meta"),
                    (("predicted", 1), "meta")]
     for a_key, ref in comparisons:
-        b = raw_correct if ref == "raw" else (pp_meta if ref == "meta" else pp[ref])
+        b = raw_correct if ref == "raw" else (
+            (pp_meta200 if a_key[1] == 1 else pp_meta) if ref == "meta" else pp[ref])
         for name, mk in subsets.items():
-            est, lo, hi, se = boot_contrast(pp[a_key], b, mk)
+            refname = ref if isinstance(ref, str) else f"{ref[0]}_k{ref[1]}"
+            est, lo, hi, se = boot_contrast(pp[a_key], b, mk, f"{a_key[0]}|{a_key[1]}|{refname}|{name}")
             crows.append({"condition": a_key[0], "k": a_key[1],
                           "reference": ref if isinstance(ref, str) else f"{ref[0]}_k{ref[1]}",
                           "subset": name, "delta_pp": round(est, 2), "ci95_lo": round(lo, 2),
@@ -338,7 +358,8 @@ if __name__ == "__main__":
         for n in subsets:
             orows.append({"k": k, "subset": n, "posterior": "raw",
                           "bayes_combination_pct": round(float(np.mean(accs[n])), 2),
-                          "meta_model_pct": round(pp[("same", k)][subsets[n]].mean() * 100, 2),
+                          "meta_model_pct": round(correct[("same", k)][:len(SEEDS)][:, subsets[n]].mean() * 100, 2),
+                          "meta_model_unreg_pct": round(pp[("same_unreg", k)][subsets[n]].mean() * 100, 2),
                           "exact_prediction_pct": round(exact_accuracy(p1[subsets[n]], np.sqrt(k) * d) * 100, 2)})
     pd.DataFrame(orows).to_csv(OUT / "oracle_combination.csv", index=False)
 
@@ -367,12 +388,12 @@ if __name__ == "__main__":
 
     # k = 1 inference: seed-averaged effect over 200 seeds
     pp_k1 = k1_mat.mean(axis=0)
-    pp_meta200 = mm200.mean(axis=0)
     krows = []
     for ref_name, ref in (("raw", raw_correct), ("meta", pp_meta200)):
         for name, mk in subsets.items():
-            est, lo95, hi95, se = boot_contrast(pp_k1, ref, mk)
-            _, lo90, hi90, _ = boot_contrast(pp_k1, ref, mk, level=90)
+            key = f"same|1|{ref_name}|{name}"
+            est, lo95, hi95, se = boot_contrast(pp_k1, ref, mk, key)
+            _, lo90, hi90, _ = boot_contrast(pp_k1, ref, mk, key, level=90)
             krows.append({"reference": ref_name, "subset": name, "delta_pp": round(est, 2),
                           "ci95_lo": round(lo95, 2), "ci95_hi": round(hi95, 2),
                           "ci90_lo": round(lo90, 2), "ci90_hi": round(hi90, 2),
