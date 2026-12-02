@@ -51,6 +51,7 @@ Run from the repository root, in this order.
 | Script | Output |
 |---|---|
 | `fusion_audit.py` | Every fusion-layer table from the two out-of-fold files (`results/fusion_audit/`): partner-count sweep, partner controls against the matched mRNA-only meta-model with patient-bootstrap intervals, single-partner inference, prediction-level averaging, model-implied accuracy and Eq. 3 bound (raw, Platt, isotonic), Bayes combination, Stage-2 variance check, DeLong calibration |
+| `fusion_audit_extras.py` | Holm-adjusted and simultaneous intervals across the five margin subsets, bagging control (mRNA-only meta-model averaged over the same seeds), L2 penalty scale check with features standardized inside each fold, and fused AUC by partner count against the closed form (`results/fusion_audit/multiplicity.csv`, `bagging_control.csv`, `penalty_scale.csv`, `fused_auc.csv`) |
 | `gaussian_partner_checks.py` | Controlled simulation of the identity with Gaussian and Gamma(2) scores |
 | `sqrtk_simulation_and_controls.py` | Variance against partner count on the Stage-2 pool; finite-pool simulation |
 | `multiple_comparison_correction_v2.py` | Holm and Benjamini-Hochberg correction of the harmonization tests under both probe-to-gene mappings |

@@ -37,6 +37,7 @@ step 07_harmonize_biomart   env SOURCE=biomart MODE=drop bash data_prep/run_harm
 step 08_methylation_audit   python analysis/methylation_feature_audit.py
 step 09_demographics        python data_prep/demographics.py
 step 10_fusion_audit        python analysis/fusion_audit.py
+step 10b_fusion_extras      python analysis/fusion_audit_extras.py
 step 11_calibration         python analysis/calibration_metrics.py
 step 12_calibration_ci      python analysis/calibration_metrics_ci.py
 step 13_multiplicity        python analysis/multiple_comparison_correction_v2.py

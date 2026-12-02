@@ -1,0 +1,7 @@
+k,subset,n,fusion_standardised_pct,matched_baseline_standardised_pct,gain_pp
+1,margin<0.6,43,66.67,61.55,5.12
+1,whole,470,93.53,93.08,0.45
+20,margin<0.6,43,88.6,61.55,27.05
+20,whole,470,96.72,93.08,3.64
+50,margin<0.6,43,96.98,61.55,35.43
+50,whole,470,99.04,93.08,5.96
