@@ -1,7 +1,7 @@
 === GSE118553 ===
 
 loading primary training cohort ...
-  697 samples x 16193 genes
+  470 samples x 16193 genes
 loading external cohort (baseline, un-harmonized) ...
 loading external cohort (FSQN-harmonized) ...
   common features (baseline): 14626 / 16193
@@ -12,24 +12,24 @@ fitting 25-model bootstrap ensemble on 14626 common genes (seed=998) ...
 loading external cohort (ComBat-harmonized) ...
 
 metric               baseline (self-std)                FSQN              ComBat
-accuracy                          0.5714              0.5556              0.5873
-balanced_accuracy                 0.5054              0.4837              0.5087
-auc                               0.4837              0.4978              0.5000
-f1                                0.6897              0.6818              0.7111
-brier                             0.3153              0.3121              0.3032
+accuracy                          0.6032              0.6032              0.6032
+balanced_accuracy                 0.5212              0.5304              0.5120
+auc                               0.5337              0.5174              0.5391
+f1                                0.7253              0.7191              0.7312
+brier                             0.2849              0.2910              0.2800
 
-gating AUC (margin predicts correctness)               0.5165              0.5684              0.5312
+gating AUC (margin predicts correctness)               0.5526              0.5389              0.5758
   (0.5 = no association; this is the direct test of whether confidence-gated
-   ordering would work on this cohort, per Section 6.1/Limitations)
+   ordering would work on this cohort)
 
 Paired DeLong test, baseline AUC vs FSQN AUC (same 63 samples):
-  baseline AUC=0.4837  FSQN AUC=0.4978  z=-0.769  p=0.4416
+  baseline AUC=0.5337  FSQN AUC=0.5174  z=0.846  p=0.3973
   not significant -- the AUC difference is within what sampling noise
   at this sample size would produce; treat baseline and FSQN as
   statistically indistinguishable on this cohort, not 'FSQN is worse/better'.
 
 Paired DeLong test, baseline AUC vs ComBat AUC (same 63 samples):
-  baseline AUC=0.4837  ComBat AUC=0.5000  z=-2.070  p=0.0384
-  significant at alpha=0.05.
+  baseline AUC=0.5337  ComBat AUC=0.5391  z=-0.586  p=0.5576
+  not significant -- same interpretation as above, for ComBat vs baseline.
 
 Per-sample predictions saved to results/harmonization/GSE118553_predictions.csv (63 samples, 3 conditions)

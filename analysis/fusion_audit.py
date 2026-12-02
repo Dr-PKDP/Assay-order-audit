@@ -184,7 +184,7 @@ if __name__ == "__main__":
     subsets = {"margin<0.2": margin < 0.2, "margin<0.4": margin < 0.4,
                "margin<0.6": margin < 0.6, "margin<0.8": margin < 0.8,
                "margin<0.9": margin < 0.9, "whole": np.ones(len(y1), bool)}
-    bound_subsets = ("margin<0.2", "margin<0.4", "margin<0.6", "whole")
+    bound_subsets = ("margin<0.2", "margin<0.4", "margin<0.6", "margin<0.8", "margin<0.9", "whole")
     rng_boot = np.random.default_rng(42)
 
     # per-patient correctness, stored per (condition, k) as seeds x patients
@@ -294,6 +294,7 @@ if __name__ == "__main__":
     p_iso = crossfit_calibrate(p1, y1, "isotonic")
     posts = {"raw": p1, "platt": p_platt, "isotonic": p_iso}
     k20 = pp[("same", 20)]
+    k1_obs = correct[("same", 1)].mean(axis=0)
     sk_d = np.sqrt(CONTROL_K) * d
     brows, drows = [], []
     seed_acc20 = correct[("same", 20)]
@@ -311,7 +312,7 @@ if __name__ == "__main__":
             x_sk = exact_accuracy(pi, sk_d) * 100
             # bootstrap: patients (subset) and Stage-2 samples resampled jointly
             rb = np.random.default_rng(zlib.crc32(f"{name}|{cal}".encode()))
-            bb, xb, gb, gx = [], [], [], []
+            bb, xb, gb, gx, g1 = [], [], [], [], []
             for _ in range(N_BOOT):
                 bi = idx[rb.integers(0, len(idx), len(idx))]
                 b2 = rb.integers(0, len(y2), len(y2))
@@ -320,6 +321,7 @@ if __name__ == "__main__":
                 xa = exact_accuracy(p[bi], db) * 100
                 ob = k20[bi].mean() * 100
                 bb.append(bnd); xb.append(xa); gb.append(ob - bnd); gx.append(ob - xa)
+                g1.append(k1_obs[bi].mean() * 100 - xa)
             brows.append({"subset": name, "n": len(idx), "calibration": cal,
                           "e_hat_pct": round(e_hat, 2), "realised_error_pct": round(realised_err, 2),
                           "observed_k20_pct": round(obs, 2),
@@ -329,7 +331,10 @@ if __name__ == "__main__":
                           "gap_bound_ci_lo": round(pct(gb, 2.5), 2), "gap_bound_ci_hi": round(pct(gb, 97.5), 2),
                           "gap_obs_minus_exact": round(obs - x_d, 2),
                           "gap_exact_ci_lo": round(pct(gx, 2.5), 2), "gap_exact_ci_hi": round(pct(gx, 97.5), 2),
-                          "bound_sqrtk_d": round(b_sk, 2), "exact_sqrtk_d": round(x_sk, 2)})
+                          "bound_sqrtk_d": round(b_sk, 2), "exact_sqrtk_d": round(x_sk, 2),
+                          "observed_k1_pct": round(k1_obs[idx].mean() * 100, 2),
+                          "gap_k1_minus_exact": round(k1_obs[idx].mean() * 100 - x_d, 2),
+                          "gap_k1_exact_ci_lo": round(pct(g1, 2.5), 2), "gap_k1_exact_ci_hi": round(pct(g1, 97.5), 2)})
             seed_accs = seed_acc20[:, idx].mean(axis=1) * 100
             drows.append({"subset": name, "calibration": cal, "upper_limit": round(pct(bb, 97.5), 2),
                           "draws_above_bound_ci_hi": int((seed_accs > pct(bb, 97.5)).sum()),

@@ -1,0 +1,2 @@
+source=primary mode=drop
+run_utc=2026-12-02T05:17:33Z

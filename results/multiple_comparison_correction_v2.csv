@@ -1,7 +1,7 @@
 test,raw_p,holm_adj_p,holm_reject,bh_adj_p,bh_reject
-"FSQN vs baseline (GSE118553, GEO annotation, paired DeLong)",0.44163576228684587,0.44163576228684587,False,0.44163576228684587,False
-"ComBat vs baseline (GSE118553, GEO annotation, paired DeLong)",0.038448988114905935,0.15379595245962374,False,0.07689797622981187,False
-"FSQN vs baseline (GSE5281, GEO annotation, paired DeLong)",0.05497384170973785,0.16492152512921354,False,0.08246076256460677,False
-"ComBat vs baseline (GSE5281, GEO annotation, paired DeLong)",0.015002471775845683,0.07501235887922841,False,0.04500741532753705,True
-"FSQN vs baseline (GSE5281, BioMart, paired DeLong)",0.12315070478654233,0.24630140957308466,False,0.14778084574385078,False
-"ComBat vs baseline (GSE5281, BioMart, paired DeLong)",0.0041012151390993346,0.024607290834596007,True,0.024607290834596007,True
+"FSQN vs baseline (GSE118553, GEO annotation, paired DeLong)",0.3973199958006157,1.0,False,0.6259009913444119,False
+"ComBat vs baseline (GSE118553, GEO annotation, paired DeLong)",0.5575526128258512,1.0,False,0.6690631353910215,False
+"FSQN vs baseline (GSE5281, GEO annotation, paired DeLong)",0.41726732756294127,1.0,False,0.6259009913444119,False
+"ComBat vs baseline (GSE5281, GEO annotation, paired DeLong)",0.032933857151411505,0.19760314290846903,False,0.19760314290846903,False
+"FSQN vs baseline (GSE5281, BioMart, paired DeLong)",0.9490766608691303,1.0,False,0.9490766608691303,False
+"ComBat vs baseline (GSE5281, BioMart, paired DeLong)",0.31299510691926846,1.0,False,0.6259009913444119,False

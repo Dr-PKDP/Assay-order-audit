@@ -5,7 +5,7 @@ Appendix Figure A1: robustness checks (harmonization and leave-one-series-out).
   A. Stage-1 accuracy and AUC on both external cohorts under self-standardization,
      FSQN and ComBat (results/harmonization/<cohort>_predictions.csv).
   B. Leave-one-series-out retrain versus the pooled-training baseline
-     (values printed by analysis/leave_one_series_out.py).
+     (results/leave_one_series_out.csv; only the GSE44770-to-GSE33000 direction has enough test brains).
 """
 import numpy as np
 import pandas as pd
@@ -33,9 +33,13 @@ for c in COHORTS:
         p = d[f"{m}_prob"].to_numpy()
         metrics[(c, m)] = (accuracy_score(y, (p >= 0.5).astype(int)), roc_auc_score(y, p))
 
-loso = [("Pooled", 0.9656, 0.9930),
-        ("Train GSE44770,\ntest GSE33000", 0.9550, 0.9841),
-        ("Train GSE33000,\ntest GSE44770", 0.9783, 0.9998)]
+import json
+s1 = json.load(open(ROOT / "results" / "stage1_summary.json"))
+lo = pd.read_csv(ROOT / "results" / "leave_one_series_out.csv")
+r = lo[lo["direction"].str.startswith("train GSE44770")].iloc[0]
+# the reverse direction has three test brains and no AUC, so it is not plotted
+loso = [("Pooled training\n(470 brains)", s1["internal_oof_accuracy"], s1["internal_oof_auc"]),
+        ("Train GSE44770,\ntest 240 GSE33000-only", float(r["accuracy"]), float(r["auc"]))]
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.9), gridspec_kw={"width_ratios": [1.25, 1]})
 

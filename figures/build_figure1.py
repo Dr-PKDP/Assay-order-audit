@@ -48,7 +48,7 @@ panel_label(ax_a, "A")
 ax_a.axis("off")
 
 cms = [
-    ("S1 internal\n(n=697)", confusion_matrix(s1_oof["label"], s1_oof["oof_pred"])),
+    ("S1 internal\n(n=470)", confusion_matrix(s1_oof["label"], s1_oof["oof_pred"])),
     ("GSE118553\n(n=63)", confusion_matrix(s1_ext1["label"], s1_ext1["ext_pred"])),
     ("GSE5281\n(n=34)", confusion_matrix(s1_ext2["label"], s1_ext2["ext_pred"])),
     ("S2 internal\n(n=142)", confusion_matrix(s2_oof["label"], (s2_oof["oof_prob"] >= 0.5).astype(int))),

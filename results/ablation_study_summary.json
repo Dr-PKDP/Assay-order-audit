@@ -2,79 +2,79 @@
   "stage1": {
     "ensemble_size": [
       {
-        "accuracy": 0.9684361549497847,
-        "balanced_accuracy": 0.9653546644064206,
-        "auc": 0.9929102435062068,
+        "accuracy": 0.9340425531914893,
+        "balanced_accuracy": 0.9273185483870967,
+        "auc": 0.9793145161290323,
         "n_boot": 1
       },
       {
-        "accuracy": 0.9612625538020086,
-        "balanced_accuracy": 0.9588608712542601,
-        "auc": 0.9908354081686709,
+        "accuracy": 0.9340425531914893,
+        "balanced_accuracy": 0.9273185483870967,
+        "auc": 0.9766935483870969,
         "n_boot": 5
       },
       {
-        "accuracy": 0.9569583931133429,
-        "balanced_accuracy": 0.953046917765888,
-        "auc": 0.9916830004767707,
+        "accuracy": 0.9276595744680851,
+        "balanced_accuracy": 0.9164314516129033,
+        "auc": 0.9779637096774194,
         "n_boot": 10
       },
       {
-        "accuracy": 0.9540889526542324,
-        "balanced_accuracy": 0.9515680457699847,
-        "auc": 0.9919125567268811,
+        "accuracy": 0.9319148936170213,
+        "balanced_accuracy": 0.9211693548387097,
+        "auc": 0.9790120967741935,
         "n_boot": 25
       }
     ],
     "top_k": [
       {
-        "accuracy": 0.9311334289813487,
-        "balanced_accuracy": 0.9269525524889195,
-        "auc": 0.9727269516695803,
+        "accuracy": 0.9106382978723404,
+        "balanced_accuracy": 0.9020161290322581,
+        "auc": 0.959375,
         "k": 50
       },
       {
-        "accuracy": 0.9469153515064562,
-        "balanced_accuracy": 0.9426771556214795,
-        "auc": 0.9855909307623033,
+        "accuracy": 0.925531914893617,
+        "balanced_accuracy": 0.9178427419354839,
+        "auc": 0.9708064516129034,
         "k": 100
       },
       {
-        "accuracy": 0.9497847919655668,
-        "balanced_accuracy": 0.9465531246137275,
-        "auc": 0.9895198742738076,
+        "accuracy": 0.9191489361702128,
+        "balanced_accuracy": 0.9099798387096774,
+        "auc": 0.9745967741935484,
         "k": 150
       },
       {
-        "accuracy": 0.9540889526542324,
-        "balanced_accuracy": 0.9515680457699847,
-        "auc": 0.9919125567268811,
+        "accuracy": 0.9319148936170213,
+        "balanced_accuracy": 0.9211693548387097,
+        "auc": 0.9790120967741935,
         "k": 300
       },
       {
-        "accuracy": 0.9655667144906743,
-        "balanced_accuracy": 0.9614786954141725,
-        "auc": 0.9928396108138651,
+        "accuracy": 0.9361702127659575,
+        "balanced_accuracy": 0.9274193548387097,
+        "auc": 0.9809475806451613,
         "k": 500
       },
       {
-        "accuracy": 0.9684361549497847,
-        "balanced_accuracy": 0.9645556320743056,
-        "auc": 0.9943847009588387,
+        "accuracy": 0.9404255319148936,
+        "balanced_accuracy": 0.9336693548387096,
+        "auc": 0.9810282258064515,
         "k": 1000
       }
     ],
     "class_balancing": [
       {
-        "accuracy": 0.9540889526542324,
-        "balanced_accuracy": 0.9515680457699847,
-        "auc": 0.9919125567268811,
+        "accuracy": 0.9319148936170213,
+        "balanced_accuracy": 0.9211693548387097,
+        "auc": 0.9790120967741935,
         "class_weight_balanced": true
       },
       {
-        "accuracy": 0.9583931133428981,
-        "balanced_accuracy": 0.9533868375977821,
-        "auc": 0.9918066076883686,
+        "accuracy": 0.9319148936170213,
+        "balanced_accuracy": 0.9211693548387097,
+        "auc": 0.9788911290322581,
         "class_weight_balanced": false
       }
     ]
@@ -162,33 +162,33 @@
   "fusion_meta_model_design": [
     {
       "name": "mRNA-only (no fusion)",
-      "accuracy": 0.9655667144906743,
-      "balanced_accuracy": 0.9638757924105172,
-      "auc": 0.9930338507178047
+      "accuracy": 0.9340425531914893,
+      "balanced_accuracy": 0.9258064516129032,
+      "auc": 0.9790725806451613
     },
     {
       "name": "Simple averaging - CEILING",
-      "accuracy": 0.975609756097561,
-      "balanced_accuracy": 0.9710494252264661,
-      "auc": 0.994799668026346
+      "accuracy": 0.9361702127659575,
+      "balanced_accuracy": 0.9289314516129032,
+      "auc": 0.9839919354838709
     },
     {
       "name": "Learned meta-model - CEILING",
-      "accuracy": 0.9856527977044476,
-      "balanced_accuracy": 0.9814191873708746,
-      "auc": 0.9966979216330278
+      "accuracy": 0.9574468085106383,
+      "balanced_accuracy": 0.9480846774193548,
+      "auc": 0.9925403225806453
     },
     {
       "name": "Simple averaging - FLOOR",
-      "accuracy": 0.9626972740315638,
-      "balanced_accuracy": 0.9584017587540393,
-      "auc": 0.9927071745157245
+      "accuracy": 0.9340425531914893,
+      "balanced_accuracy": 0.9242943548387097,
+      "auc": 0.9786088709677419
     },
     {
       "name": "Learned meta-model - FLOOR",
-      "accuracy": 0.9641319942611191,
-      "balanced_accuracy": 0.9619378079143932,
-      "auc": 0.9924069855732726
+      "accuracy": 0.9361702127659575,
+      "balanced_accuracy": 0.9259072580645161,
+      "auc": 0.9773387096774193
     }
   ]
 }

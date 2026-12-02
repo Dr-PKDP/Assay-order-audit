@@ -1,6 +1,6 @@
 """Ablation study for the Cost-Aware Adaptive Multi-Omics Panel Recommender.
 
-Ablates, on the primary training cohorts (Stage-1 mRNA n=697; Stage-2
+Ablates, on the primary training cohorts (Stage-1 mRNA n=470; Stage-2
 methylation n=142), using a single stratified 5-fold CV split per configuration
 (not the repeated 5x5 protocol used for the headline numbers, for computational
 tractability -- point estimates only, no CIs, since this is a design-sensitivity
@@ -11,7 +11,7 @@ sweep rather than a headline result):
   (c) Class-balancing on/off (class_weight='balanced' vs None)
   (d) Fusion meta-model design: simple logit-averaging vs the learned
       2-feature logistic meta-model, on both the ceiling and floor simulated-
-      fusion regimes (whole cohort, n=697)
+      fusion regimes (whole cohort, n=470)
 """
 import json
 import numpy as np

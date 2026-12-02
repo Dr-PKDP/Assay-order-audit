@@ -1,30 +1,30 @@
 {
   "whole_cohort": {
     "mrna_only": {
-      "acc": 0.9655667144906743,
-      "auc": 0.9930338507178047
+      "acc": 0.9340425531914893,
+      "auc": 0.9790725806451613
     },
     "fusion_ceiling": {
-      "acc": 0.9856527977044476,
-      "auc": 0.9966979216330278
+      "acc": 0.9574468085106383,
+      "auc": 0.9925403225806453
     },
     "fusion_floor": {
-      "acc": 0.9641319942611191,
-      "auc": 0.9924069855732726
+      "acc": 0.9361702127659575,
+      "auc": 0.9773387096774193
     }
   },
   "baselines": {
     "mrna_only_fixed": {
       "avg_cost": 1.0,
-      "accuracy": 0.9655667144906743
+      "accuracy": 0.9340425531914893
     },
     "full_panel_fixed_ceiling": {
       "avg_cost_ratio_1.45": 2.45,
-      "accuracy": 0.9856527977044476
+      "accuracy": 0.9574468085106383
     },
     "full_panel_fixed_floor": {
       "avg_cost_ratio_1.45": 2.45,
-      "accuracy": 0.9641319942611191
+      "accuracy": 0.9361702127659575
     }
   },
   "n_partners_averaged": 20,

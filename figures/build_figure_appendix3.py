@@ -18,8 +18,9 @@ ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "results"
 FIG = RES / "figures"
 
+import json
 d = pd.read_csv(RES / "cost_accuracy_pareto.csv").dropna(subset=["overall_accuracy_ceiling"])
-base = d[(d.meth_cost_ratio == 1.45) & (d.tau == 0.02)].iloc[0]
+mrna_only_acc = json.load(open(RES / "stage1_summary.json"))["internal_oof_accuracy"]
 
 fig, ax = plt.subplots(figsize=(6.0, 2.7))
 cols = {1.2: "#8fb8d8", 1.45: COLOR_INTERNAL, 1.8: "#0b3d66"}
@@ -30,7 +31,7 @@ for r, c in cols.items():
 s = d[d.meth_cost_ratio == 1.45].sort_values("avg_cost_per_patient")
 ax.plot(s.avg_cost_per_patient, s.overall_accuracy_floor * 100, color=COLOR_REPORTED, lw=1.5, ls="--",
         label="Random pairing, cost ratio 1.45")
-ax.scatter([1.0], [base.overall_accuracy_floor * 100], marker="s", s=24, color=COLOR_HONEST, zorder=5,
+ax.scatter([1.0], [mrna_only_acc * 100], marker="s", s=24, color=COLOR_HONEST, zorder=5,
            label="mRNA-only")
 ax.set_xlim(0.99, 1.4)
 ax.set_xlabel("Mean assay cost per patient (mRNA = 1.0)")

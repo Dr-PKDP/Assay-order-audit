@@ -92,7 +92,7 @@ f1 = f1_score(y, oof_pred)
 brier = brier_score_loss(y, oof_prob)
 cm = confusion_matrix(y, oof_pred)
 
-print("\n=== Stage-1 (mRNA-only) out-of-fold performance, primary cohort (n=697) ===")
+print("\n=== Stage-1 (mRNA-only) out-of-fold performance, primary cohort (n=470) ===")
 print(f"Accuracy: {acc:.4f}  Balanced accuracy: {bal_acc:.4f}  AUC: {auc:.4f}  F1: {f1:.4f}  Brier: {brier:.4f}")
 print("Confusion matrix (rows=true, cols=pred) [control, AD]:\n", cm)
 
@@ -119,7 +119,7 @@ print("\nConfidence-margin sweep saved. Example rows:")
 print(sweep_df.iloc[::10])
 
 # ---- Fit final full-data ensemble for external validation ----
-print("\nFitting final ensemble on the full 697-sample cohort for external validation...")
+print("\nFitting final ensemble on the full 470-brain cohort for external validation...")
 final_ensemble = fit_bootstrap_ensemble(X, y, n_boot=N_BOOTSTRAP, seed=999)
 
 ext = pd.read_csv(PROC / "external_validation_AD_control.csv")

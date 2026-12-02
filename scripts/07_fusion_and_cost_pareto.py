@@ -27,7 +27,7 @@ from sklearn.metrics import roc_auc_score, accuracy_score
 np.random.seed(7)
 RES = ROOT / "results"
 
-s1 = pd.read_csv(RES / "stage1_mrna_oof_predictions.csv")          # n=697
+s1 = pd.read_csv(RES / "stage1_mrna_oof_predictions.csv")          # n=470
 s2 = pd.read_csv(RES / "stage2_methylation_oof_predictions.csv")   # n=142
 
 EPS = 1e-4
@@ -43,7 +43,7 @@ s2_label = s2["label"].values
 N_PARTNERS = 20  # partner draws averaged per mRNA sample, per regime
 
 def build_fused_predictions(regime, meta_weights=None, fit_meta=False):
-    """regime: 'same_label' or 'random'. Returns fused_prob array (n=697,) and,
+    """regime: 'same_label' or 'random'. Returns fused_prob array (n=470,) and,
     if fit_meta, also the fitted LogisticRegression meta-model (2 features:
     logit_mRNA, logit_methyl)."""
     rng = np.random.RandomState(123 if regime == "same_label" else 456)
@@ -80,7 +80,7 @@ mrna_pred = (mrna_only_prob >= 0.5).astype(int)
 ceiling_pred = (meta_oof_prob_ceiling >= 0.5).astype(int)
 floor_pred = (meta_oof_prob_floor >= 0.5).astype(int)
 
-print("=== Simulated fusion sensitivity band (whole cohort, n=697) ===")
+print("=== Simulated fusion sensitivity band (whole cohort, n=470) ===")
 print(f"mRNA-only:            acc={accuracy_score(s1_label, mrna_pred):.4f}  auc={roc_auc_score(s1_label, mrna_only_prob):.4f}")
 print(f"Fusion CEILING (same-label partners): acc={accuracy_score(s1_label, ceiling_pred):.4f}  auc={roc_auc_score(s1_label, meta_oof_prob_ceiling):.4f}")
 print(f"Fusion FLOOR (random partners):       acc={accuracy_score(s1_label, floor_pred):.4f}  auc={roc_auc_score(s1_label, meta_oof_prob_floor):.4f}")

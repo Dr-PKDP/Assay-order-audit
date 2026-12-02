@@ -5,7 +5,7 @@ Adds, on top of the point estimates already computed:
      (accuracy, balanced accuracy, AUC, F1, Brier) for Stage-1 internal,
      Stage-1 external, Stage-2 internal, and the fusion ceiling/floor, both
      whole-cohort and on the low-confidence (tau<0.6) subset.
-  2. DeLong's test for paired ROC-AUC comparisons (same 697 patients get
+  2. DeLong's test for paired ROC-AUC comparisons (same 470 patients get
      mRNA-only vs. fusion-ceiling vs. fusion-floor predictions, so the
      standard paired DeLong covariance applies).
   3. McNemar's exact test for paired accuracy/discordant-prediction
@@ -74,7 +74,7 @@ print(f"=== Bootstrapping 95 percent CIs (patient resampling, n_boot={N_BOOT}) =
 
 results["stage1_internal"] = bootstrap_ci(s1_oof["label"].values, s1_oof["oof_prob"].values,
                                            s1_oof["oof_pred"].values, seed=1)
-print("Stage-1 internal (n=697):", json.dumps(results["stage1_internal"], indent=2))
+print("Stage-1 internal (n=470):", json.dumps(results["stage1_internal"], indent=2))
 
 results["stage1_external"] = bootstrap_ci(s1_ext["label"].values, s1_ext["ext_prob"].values,
                                            s1_ext["ext_pred"].values, seed=2)
@@ -162,7 +162,7 @@ def delong_paired_test(y, prob_a, prob_b):
     return auc_a, auc_b, z, p
 
 
-print("\n=== DeLong's paired AUC tests (same patients, whole cohort n=697) ===")
+print("\n=== DeLong's paired AUC tests (same patients, whole cohort n=470) ===")
 delong_results = {}
 auc_a, auc_b, z, p = delong_paired_test(y_all, mrna_prob, ceil_prob)
 delong_results["mrna_vs_ceiling_whole"] = {"auc_mrna": auc_a, "auc_ceiling": auc_b, "z": z, "p_value": p}

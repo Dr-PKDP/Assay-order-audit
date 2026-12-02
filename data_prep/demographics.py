@@ -65,9 +65,12 @@ def pick(meta, pattern):
 
 
 if __name__ == "__main__":
-    gene = pd.read_csv(RAW / ("gene_data_unique.csv" if (RAW / "gene_data_unique.csv").exists() else "gene_data.csv"),
-                       usecols=["sample", "label"])
+    # Labels of every primary-cohort sample, including the GSE44770 brains that
+    # also appear in GSE33000, so each series is described as deposited.
+    gene = pd.read_csv(RAW / "gene_data.csv", usecols=["sample", "label"])
     labels = dict(zip(gene["sample"], gene["label"]))
+    unique_ids = set(pd.read_csv(RAW / "gene_data_unique.csv", usecols=["sample"])["sample"]) \
+        if (RAW / "gene_data_unique.csv").exists() else set(labels)
     ext_labels = {}
     for f in ("external_validation_AD_control.csv", "external_validation2_GSE5281_SFG_AD_control.csv"):
         p = PROC / f
@@ -85,7 +88,8 @@ if __name__ == "__main__":
         if not p.exists():
             continue
         meta = chars(gse)
-        a_col = pick(meta, r"(age|age_at_death|age_yrs|age_years|age_y)")
+        print(gse, "characteristic keys:", list(meta.columns))
+        a_col = pick(meta, r"(age.*|.*_age|.*age_at_death.*)")
         s_col = pick(meta, r"(gender|sex)")
         lab = {g: labels.get(g, ext_labels.get(g)) for g in meta.index}
         meta["label"] = pd.Series(lab)
@@ -105,7 +109,7 @@ if __name__ == "__main__":
     print(pd.DataFrame(rows).to_string(index=False))
 
     train = pd.concat([ages[g] for g in ("GSE33000", "GSE44770") if g in ages])
-    train = train[train.index.isin(labels)]
+    train = train[train.index.isin(unique_ids)]
     out = []
     if len(train) and train["label"].nunique() == 2:
         m = LogisticRegression().fit(train[["age_num"]], train["label"].astype(int))

@@ -59,7 +59,7 @@ Run from the repository root, in this order.
 | `methylation_feature_audit.py` | Audit of the methylation feature matrix; GSE134379 under the TSS1500 rule |
 | `score_fsqn_vs_baseline.py` | Baseline, FSQN and ComBat scoring on the external cohorts |
 
-**Reruns that need the raw matrices.** `bash scripts/run_revision_reruns.sh` (inside tmux) detects brains profiled in both GSE33000 and GSE44770 (`data_prep/donor_overlap.py`), keeps one profile per brain, log2-transforms the GSE5281 MAS5 signal, reruns the classifiers, harmonization and external validation, audits the methylation features, tabulates age and sex (`data_prep/demographics.py`), regenerates every fusion table, and packs `results/` with the logs into `revision_reruns_results.tar.gz`.
+**Reruns that need the raw matrices.** `bash scripts/run_revision_reruns.sh` (inside tmux) detects brains profiled in both GSE33000 and GSE44770 (`data_prep/donor_overlap.py`), keeps one profile per brain, log2-transforms the GSE5281 MAS5 signal, reruns the classifiers, harmonization and external validation, audits the methylation features, tabulates age and sex (`data_prep/demographics.py`), regenerates every fusion table, and packs `results/` with the logs into `revision_reruns_results.tar.gz`. The unique-brain cohort has 470 profiles. To reproduce the 697-profile analysis that counts the 227 re-deposited brains twice, delete `data/raw/gene_data_unique.csv` before running; the scripts then fall back to `gene_data.csv`.
 
 **4. Figures**
 

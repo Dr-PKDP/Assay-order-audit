@@ -31,6 +31,7 @@ step 02_leave_one_series    python analysis/leave_one_series_out.py --gene-data 
 step 03_classifiers         bash scripts/run_external_validation.sh
 step 04_fusion_cost         python scripts/07_fusion_and_cost_pareto.py
 step 05_ablation            python scripts/15_ablation_study.py
+step 05b_statistics         python scripts/09_statistical_analysis.py
 step 06_harmonize_primary   env SOURCE=primary bash data_prep/run_harmonization.sh
 step 07_harmonize_biomart   env SOURCE=biomart MODE=drop bash data_prep/run_harmonization.sh
 step 08_methylation_audit   python analysis/methylation_feature_audit.py

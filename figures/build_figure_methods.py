@@ -50,10 +50,10 @@ for i, (x0, x1, s) in enumerate(cols):
 
 # column 1 and 2: the two single-assay branches
 y1, y2, h = 18.2, 4.6, 8.6
-box(1, y1, 21, h, B1); text(11.5, y1 + h / 2, "Stage-1 cohort, mRNA\n$n$ = 697\n439 AD, 258 control", fontsize=6.5)
+box(1, y1, 21, h, B1); text(11.5, y1 + h / 2, "Stage-1 cohort, mRNA\n$n$ = 470 unique brains\n310 AD, 160 control", fontsize=6.5)
 box(25.5, y1, 21, h, B2); text(36, y1 + h / 2, "Stage-1 classifier\nout-of-fold posterior $p$\nmargin 2|$p$ − 0.5|", fontsize=6.6)
 box(1, y2, 21, h, B1); text(11.5, y2 + h / 2, "Stage-2 cohort, methylation\n$n$ = 142\n74 AD, 68 control", fontsize=6.5)
-box(25.5, y2, 21, h, B2); text(36, y2 + h / 2, "Stage-2 classifier\nout-of-fold logit pool\nAUC 0.646, $d$ = 0.530", fontsize=6.6)
+box(25.5, y2, 21, h, B2); text(36, y2 + h / 2, "Stage-2 classifier\nout-of-fold logit pool\nAUC 0.646, $d$ = 0.528", fontsize=6.6)
 text(11.5, 14.9, "no shared samples", fontsize=6.2, style="italic")
 arrow((22, y1 + h / 2), (25.5, y1 + h / 2)); arrow((22, y2 + h / 2), (25.5, y2 + h / 2))
 

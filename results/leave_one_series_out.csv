@@ -1,0 +1,3 @@
+direction,n_test,shared_brains_removed,accuracy,balanced_accuracy,auc,f1,brier
+"train GSE44770, test GSE33000",240,227,0.925,0.876,0.9588,0.9514,0.0654
+"train GSE33000, test GSE44770",3,227,1.0,1.0,,0.0,0.0016
