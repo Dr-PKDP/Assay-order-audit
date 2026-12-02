@@ -1,11 +1,11 @@
 series,group,n,age_field,n_with_age,age_mean,age_sd,sex_field,pct_female
 GSE33000,AD,310,,0,,,,
 GSE33000,control,157,,0,,,,
-GSE44770,AD,0,age,0,,,gender,
-GSE44770,control,3,age,0,,,gender,0.0
+GSE44770,AD,129,age,0,,,gender,0.0
+GSE44770,control,101,age,0,,,gender,0.0
 GSE118553,AD,40,age,40,83.0,10.0,gender,65.0
 GSE118553,control,23,age,22,69.0,15.5,gender,47.8
 GSE5281,AD,23,age,23,79.2,7.5,sex,43.5
 GSE5281,control,11,age,11,79.3,10.2,sex,36.4
-GSE80970,AD,74,,0,,,gender,73.0
-GSE80970,control,68,,0,,,gender,50.0
+GSE80970,AD,74,age_yr,74,88.5,6.7,gender,73.0
+GSE80970,control,68,age_yr,68,82.8,7.8,gender,50.0
