@@ -1,0 +1,22 @@
+subset,n,contrast,diff_pp,ci_lo,ci_hi
+whole,195,true pair - meth only,29.61,22.24,37.12
+whole,195,k=1 same-label - meth only,30.66,24.6,37.0
+whole,195,k=1 same-label - true pair,1.05,-2.86,5.21
+whole,195,k=20 same-label - true pair,10.64,6.66,14.64
+whole,195,random partner k=1 - meth only,0.04,-1.61,1.62
+whole,195,"model-implied gain, independent assay with d_mRNA",17.42,,
+whole,195,check: meth only accuracy,59.75,,
+meth_margin<0.6,122,true pair - meth only,35.83,26.14,46.27
+meth_margin<0.6,122,k=1 same-label - meth only,36.6,28.62,45.07
+meth_margin<0.6,122,k=1 same-label - true pair,0.77,-4.24,6.44
+meth_margin<0.6,122,k=20 same-label - true pair,10.47,5.53,15.89
+meth_margin<0.6,122,random partner k=1 - meth only,0.06,-2.47,2.71
+meth_margin<0.6,122,"model-implied gain, independent assay with d_mRNA",25.07,,
+meth_margin<0.6,122,check: meth only accuracy,53.7,,
+meth_margin<0.4,80,true pair - meth only,37.69,25.41,49.79
+meth_margin<0.4,80,k=1 same-label - meth only,38.55,28.67,48.72
+meth_margin<0.4,80,k=1 same-label - true pair,0.86,-5.35,7.98
+meth_margin<0.4,80,k=20 same-label - true pair,10.41,4.46,17.39
+meth_margin<0.4,80,random partner k=1 - meth only,0.13,-3.56,3.96
+meth_margin<0.4,80,"model-implied gain, independent assay with d_mRNA",29.74,,
+meth_margin<0.4,80,check: meth only accuracy,51.9,,
