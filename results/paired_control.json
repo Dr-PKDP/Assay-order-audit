@@ -1,0 +1,23 @@
+{
+  "n_donors": 195,
+  "n_AD": 97,
+  "rna_auc": 0.9597,
+  "meth_auc": 0.6526,
+  "partner_auc_k20_closed_form": 0.9604,
+  "within_class_r_AD": {
+    "r": 0.236,
+    "ci": [
+      0.039,
+      0.416
+    ],
+    "n": 97
+  },
+  "within_class_r_ND": {
+    "r": 0.121,
+    "ci": [
+      -0.079,
+      0.312
+    ],
+    "n": 98
+  }
+}

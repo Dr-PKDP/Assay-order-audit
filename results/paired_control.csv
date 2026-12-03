@@ -1,0 +1,11 @@
+subset,n,arm,accuracy_pct,auc_whole_cohort,gain_pp,ci_lo,ci_hi
+whole,195,rna_only,90.27,0.9564,,,
+whole,195,true_pair,89.36,0.9553,-0.91,-1.99,-0.07
+whole,195,same_label_k1,89.92,0.9587,-0.35,-1.41,0.69
+whole,195,same_label_k20,95.93,0.9884,5.66,2.96,8.72
+whole,195,random_partner_k1,89.8,0.9548,-0.47,-0.96,-0.05
+rna_margin<0.6,38,rna_only,73.76,0.9564,,,
+rna_margin<0.6,38,true_pair,69.11,0.9553,-4.66,-9.79,-0.5
+rna_margin<0.6,38,same_label_k1,71.92,0.9587,-1.84,-6.95,3.58
+rna_margin<0.6,38,same_label_k20,92.46,0.9884,18.69,7.59,30.34
+rna_margin<0.6,38,random_partner_k1,71.53,0.9548,-2.24,-4.55,-0.1

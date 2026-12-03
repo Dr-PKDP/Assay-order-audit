@@ -1,0 +1,13 @@
+subset,n,contrast,diff_pp,ci_lo,ci_hi
+whole,195,true pair - rna only,-0.91,-1.99,-0.07
+whole,195,k=1 same-label - rna only,-0.35,-1.41,0.69
+whole,195,k=1 same-label - true pair,0.55,-0.52,1.75
+whole,195,k=20 same-label - true pair,6.57,3.69,9.58
+whole,195,"model-implied gain, independent assay with d2",0.5,,
+whole,195,check: rna only accuracy,90.27,,
+rna_margin<0.6,38,true pair - rna only,-4.66,-9.79,-0.5
+rna_margin<0.6,38,k=1 same-label - rna only,-1.84,-6.95,3.58
+rna_margin<0.6,38,k=1 same-label - true pair,2.82,-2.61,8.66
+rna_margin<0.6,38,k=20 same-label - true pair,23.35,11.73,35.03
+rna_margin<0.6,38,"model-implied gain, independent assay with d2",2.58,,
+rna_margin<0.6,38,check: rna only accuracy,73.76,,

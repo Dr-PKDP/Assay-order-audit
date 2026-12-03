@@ -1,0 +1,14 @@
+{
+  "n_met_mtg": 404,
+  "n_rna": 195,
+  "n_linked": 195,
+  "n_linked_unique_keys": 195,
+  "dx_agreement": 1.0,
+  "dx_agreement_shuffled_mean": 0.501,
+  "sex_agreement": 1.0,
+  "age_within_1yr": 1.0,
+  "linked_by_diagnosis": {
+    "ND": 98,
+    "AD": 97
+  }
+}

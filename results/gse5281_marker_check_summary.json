@@ -1,0 +1,14 @@
+{
+  "absent_markers": [
+    "GFAP",
+    "RBFOX3"
+  ],
+  "training (bulk prefrontal)": {
+    "stage1_auc": 0.979,
+    "r2_logit_on_four_composites": 0.684
+  },
+  "GSE5281 (laser-captured neurons)": {
+    "stage1_auc": 0.245,
+    "r2_logit_on_four_composites": 0.563
+  }
+}

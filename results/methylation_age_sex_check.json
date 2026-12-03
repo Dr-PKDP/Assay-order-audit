@@ -1,0 +1,27 @@
+{
+  "n": 142,
+  "n_with_age": 142,
+  "mean_age_AD": 88.53,
+  "mean_age_control": 82.76,
+  "male_fraction_AD": 0.27,
+  "male_fraction_control": 0.5,
+  "auc_age_sex_only": 0.7234,
+  "auc_age_only": 0.7107,
+  "auc_methylation_oof": 0.6457,
+  "auc_methylation_plus_age_sex_cv": 0.7116,
+  "adjusted_logit_coef_methylation": {
+    "coef": 0.16,
+    "p": 0.4903692251627598
+  },
+  "adjusted_age_coef": {
+    "coef": 0.0948,
+    "p": 0.0007819978838580295
+  },
+  "adjusted_sex_coef": {
+    "coef": -0.65,
+    "p": 0.1038887272559048
+  },
+  "n_features_all": 16193,
+  "n_sexchr_removed": 640,
+  "auc_methylation_without_sexchr": 0.6383
+}
