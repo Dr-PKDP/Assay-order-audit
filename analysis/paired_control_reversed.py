@@ -73,7 +73,7 @@ margin = np.abs(pmeth - 0.5) * 2
 rows = []
 for sname, mk in (("whole", np.ones(len(y), bool)), ("meth_margin<0.6", margin < 0.6), ("meth_margin<0.4", margin < 0.4)):
     for lab, a, b in (("true pair - meth only", "true", "meth"), ("k=1 same-label - meth only", "k1", "meth"),
-                      ("k=1 same-label - true pair", "k1", "true"), ("k=20 same-label - true pair", "k20", "true"),
+                      ("k=1 same-label - true pair", "k1", "true"), ("k=20 same-label - true pair", "k20", "true"), ("k=20 same-label - meth only", "k20", "meth"),
                       ("random partner k=1 - meth only", "rand1", "meth")):
         diff = (A[a] - A[b])[mk]
         bs = np.array([diff[np.random.default_rng(i).integers(0, len(diff), len(diff))].mean() for i in range(2000)]) * 100
@@ -82,8 +82,12 @@ for sname, mk in (("whole", np.ones(len(y), bool)), ("meth_margin<0.6", margin <
     base = 1 - np.minimum(pmeth, 1 - pmeth)[mk].mean()
     rows.append({"subset": sname, "n": int(mk.sum()), "contrast": "model-implied gain, independent assay with d_mRNA",
                  "diff_pp": round((1 - post_err(pmeth, d_par)[mk].mean() - base) * 100, 2), "ci_lo": np.nan, "ci_hi": np.nan})
-    rows.append({"subset": sname, "n": int(mk.sum()), "contrast": "check: meth only accuracy",
-                 "diff_pp": round(A["meth"][mk].mean() * 100, 2), "ci_lo": np.nan, "ci_hi": np.nan})
+    for nm, key in (("meth only", "meth"), ("true pair", "true"), ("k=1 same-label", "k1"),
+                    ("k=20 same-label", "k20"), ("random partner k=1", "rand1")):
+        rows.append({"subset": sname, "n": int(mk.sum()), "contrast": f"accuracy: {nm}",
+                     "diff_pp": round(A[key][mk].mean() * 100, 2), "ci_lo": np.nan, "ci_hi": np.nan})
+    rows.append({"subset": sname, "n": int(mk.sum()), "contrast": "model-implied baseline accuracy, 1 - E[min(p, 1 - p)]",
+                 "diff_pp": round(base * 100, 2), "ci_lo": np.nan, "ci_hi": np.nan})
 out = pd.DataFrame(rows)
 out.to_csv(RES / "paired_control_reversed.csv", index=False)
 print(f"d_mRNA = {d_par:.4f}")
