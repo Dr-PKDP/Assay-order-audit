@@ -3,8 +3,8 @@ pairing_link.py
 
 Links GSE134379 (450K methylation, Banner brain bank) to GSE132903 (HT-12
 expression, Banner middle temporal gyrus) through the case number embedded in
-the sample description (for example "08-81" in "ND_1_08-81" and "03--34" in
-"CBL 03--34"). A link is accepted as evidence only if matched pairs agree on
+the sample description (for example "08-81" in the GSE132903 description "ND_1_08-81" and "03--34"
+in the GSE134379 title "AD, CBL sample 03--34"). A link is accepted as evidence only if matched pairs agree on
 diagnosis and age more often than chance, so the script reports concordance
 for the matched pairs and for randomly shuffled pairs.
 
@@ -53,13 +53,12 @@ def num(x):
 rna, met = table("GSE132903"), table("GSE134379")
 print("RNA columns:", list(rna.columns)[:20])
 print("methylation columns:", list(met.columns)[:20])
-rna["key"] = rna["description"].map(lambda s: "-".join(KEY.search(s).groups()) if KEY.search(s) else None)
+rna["key"] = rna["description"].map(lambda s: "-".join(str(int(g)) for g in KEY.search(s).groups()) if KEY.search(s) else None)
 rna["age"] = rna[[c for c in rna.columns if c.startswith("expired_age")][0]].map(num)
 rna["dx"] = rna["diagnosis"].str.upper().str[:2].map(lambda s: "AD" if s == "AD" else "ND")
 region = next(c for c in met.columns if "region" in c)
 met = met[met[region].str.upper().str.contains("MTG")].copy()
-met["key"] = met["description"].map(lambda s: "-".join(KEY.search(s).groups()) if KEY.search(s) else None) \
-    if "description" in met else None
+met["key"] = met["title"].map(lambda s: "-".join(str(int(g)) for g in KEY.search(s).groups()) if KEY.search(s) else None)
 met["age"] = met["age"].map(num)
 met["dx"] = met["diagnosis"].str.upper().str[:2].map(lambda s: "AD" if s == "AD" else "ND")
 print(f"MTG methylation samples: {len(met)}; with key: {met['key'].notna().sum()}; "
@@ -67,6 +66,7 @@ print(f"MTG methylation samples: {len(met)}; with key: {met['key'].notna().sum()
 
 pair = met.dropna(subset=["key"]).merge(rna.dropna(subset=["key"]), on="key", suffixes=("_met", "_rna"))
 pair["dx_agree"] = pair["dx_met"] == pair["dx_rna"]
+pair["sex_agree"] = pair["gender"].str.upper().str[0] == pair["sex"].str.upper().str[0]
 pair["age_agree"] = (pair["age_met"] - pair["age_rna"]).abs() <= 1
 pair.to_csv(RES / "pairing_link.csv", index=False)
 
@@ -77,6 +77,7 @@ out = {"n_met_mtg": int(len(met)), "n_rna": int(len(rna)), "n_linked": int(len(p
        "n_linked_unique_keys": int(pair["key"].nunique()),
        "dx_agreement": round(float(pair["dx_agree"].mean()), 3) if len(pair) else None,
        "dx_agreement_shuffled_mean": round(float(np.mean(shuf)), 3),
+       "sex_agreement": round(float(pair["sex_agree"].mean()), 3) if len(pair) else None,
        "age_within_1yr": round(float(pair["age_agree"].mean()), 3) if len(pair) else None,
        "linked_by_diagnosis": pair["dx_rna"].value_counts().to_dict() if len(pair) else {}}
 json.dump(out, open(RES / "pairing_link.json", "w"), indent=2)
