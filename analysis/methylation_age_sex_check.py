@@ -64,7 +64,7 @@ meth = pd.read_csv(RAW / "methylation_data.csv")
 y = meth["label"].to_numpy().astype(int)
 meta = series_meta(RAW / "GSE80970_series_matrix.txt.gz")
 print("GSE80970 characteristic columns:", [c for c in meta.columns if c != "title"])
-age_col = next((c for c in meta.columns if "age" in c), None)
+age_col = next((c for c in meta.columns if re.search(r"(^|_)age($|_)", c)), None)
 sex_col = next((c for c in meta.columns if c in ("gender", "sex") or "gender" in c or c.startswith("sex")), None)
 print(f"age column: {age_col}; sex column: {sex_col}")
 if age_col is None or sex_col is None:
@@ -127,7 +127,13 @@ keep = [c for c in feat if c not in drop]
 print(f"Stage-2 features {len(feat)}; sex-chromosome genes removed {len(drop)}; kept {len(keep)}")
 X = meth[keep].to_numpy()
 prob, cnt = np.zeros(len(y)), np.zeros(len(y))
-for fold, (tr, te) in enumerate(rskf.split(X, y)):
+done = RES / "stage2_methylation_no_sexchr_oof_predictions.csv"
+if done.exists() and len(pd.read_csv(done)) == len(y):
+    prob, cnt = pd.read_csv(done)["oof_prob"].to_numpy(), np.ones(len(y))
+    rskf_iter = []
+else:
+    rskf_iter = list(rskf.split(X, y))
+for fold, (tr, te) in enumerate(rskf_iter):
     rng = np.random.RandomState(fold)
     ps = []
     for _ in range(N_BOOT):
