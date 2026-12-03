@@ -1,0 +1,19 @@
+subset,n,contrast,estimate_pp,patient_only_lo,patient_only_hi,two_level_lo,two_level_hi,two_level_mean,two_level_se,mde80_pp,p_boot,p_holm_five_subsets
+margin<0.2,7,k=1 same-label - matched mRNA-only,27.14,9.93,38.07,-2.86,48.57,22.47,13.03,36.49,0.08,0.4
+margin<0.2,7,k=20 same-label - matched mRNA-only,60.95,37.62,77.14,20.0,78.57,54.79,14.93,41.79,0.002,0.01
+margin<0.2,7,k=20 - k=1 same-label,,,,9.96,52.86,32.32,11.09,31.05,0.01,0.035
+margin<0.4,22,k=1 same-label - matched mRNA-only,11.98,3.63,20.52,-1.36,26.36,10.87,7.36,20.62,0.084,0.4
+margin<0.4,22,k=20 same-label - matched mRNA-only,44.24,28.48,59.55,10.0,63.64,39.89,13.64,38.2,0.002,0.01
+margin<0.4,22,k=20 - k=1 same-label,,,,7.73,45.0,29.03,9.29,26.02,0.007,0.035
+margin<0.6,43,k=1 same-label - matched mRNA-only,4.31,-0.3,9.44,-2.33,12.56,3.97,3.92,10.98,0.273,0.78
+margin<0.6,43,k=20 same-label - matched mRNA-only,24.19,14.42,34.81,4.19,39.54,22.35,9.16,25.66,0.007,0.018
+margin<0.6,43,k=20 - k=1 same-label,,,,3.72,30.7,18.37,6.88,19.25,0.008,0.035
+margin<0.8,81,k=1 same-label - matched mRNA-only,2.19,-0.49,4.96,-1.36,6.54,2.07,2.04,5.72,0.264,0.78
+margin<0.8,81,k=20 same-label - matched mRNA-only,15.02,9.01,21.52,2.22,26.05,14.09,6.3,17.64,0.006,0.018
+margin<0.8,81,k=20 - k=1 same-label,,,,1.97,21.36,12.02,5.09,14.25,0.008,0.035
+margin<0.9,127,k=1 same-label - matched mRNA-only,1.39,-0.26,3.22,-0.79,4.33,1.27,1.3,3.64,0.26,0.78
+margin<0.9,127,k=20 same-label - matched mRNA-only,9.63,5.64,13.96,1.42,18.43,9.21,4.35,12.17,0.009,0.018
+margin<0.9,127,k=20 - k=1 same-label,,,,1.18,14.8,7.94,3.56,9.97,0.008,0.035
+whole,470,k=1 same-label - matched mRNA-only,0.38,-0.05,0.87,-0.21,1.13,0.34,0.34,0.96,0.273,
+whole,470,k=20 same-label - matched mRNA-only,2.61,1.45,3.8,0.4,5.0,2.55,1.24,3.46,0.007,
+whole,470,k=20 - k=1 same-label,,,,0.32,4.3,2.21,1.04,2.91,0.006,
