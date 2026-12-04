@@ -19,8 +19,11 @@ Partner draws, fold splits and seeds are those of fusion_audit.py:
 partners use numpy RandomState(seed) and the meta-model is cross-validated
 with StratifiedKFold(5, shuffle=True, random_state=seed). Seeds 0-29 for the
 k = 20 arms and 0-199 for the k = 1 arms and the matched baselines. The k = 1
-arms are same-label (a genuine conditionally independent assay under A3) plus
-the permuted and random null controls.
+arms are same-label (a genuine conditionally independent assay under A3), the
+permuted and random null controls, a Gaussian partner of the Stage-2 separation
+(a synthetic conditionally independent assay), and a split-pool same-label arm
+in which training and test recipients draw partners from disjoint halves of each
+class pool, so that no partner value serves both.
 
 Because a flexible meta-model can have a weak one-feature baseline, the gain
 over the matched baseline is reported together with the arm accuracy itself,
@@ -99,6 +102,19 @@ def make_model(name, seed):
 def one_run(model, cond, k, seed, l1, y1, base_pred, pool, l2, d):
     """Per-patient correctness (0/1) of one meta-model run for one seed."""
     warnings.filterwarnings("ignore")
+    if cond == "same_split":
+        # same-label k = 1 with a split pool: in each fold every class pool is divided at random
+        # into two halves, training recipients draw from one and test recipients from the other,
+        # so no partner value serves both a training and a test recipient
+        rng = np.random.RandomState(seed)
+        prob = np.zeros(len(y1))
+        for tr, te in StratifiedKFold(5, shuffle=True, random_state=seed).split(l1.reshape(-1, 1), y1):
+            halves = {c: np.array_split(rng.permutation(pool[c]), 2) for c in (0, 1)}
+            z_tr = np.array([rng.choice(halves[int(v)][0]) for v in y1[tr]])
+            z_te = np.array([rng.choice(halves[int(v)][1]) for v in y1[te]])
+            m = make_model(model, seed).fit(np.column_stack([l1[tr], z_tr]), y1[tr])
+            prob[te] = m.predict_proba(np.column_stack([l1[te], z_te]))[:, 1]
+        return ((prob > 0.5).astype(int) == y1).astype(np.int8)
     if cond == "baseline":
         X = l1.reshape(-1, 1)
     else:
@@ -143,6 +159,8 @@ if __name__ == "__main__":
         plan.append((m, "same", 1, SEEDS_K1))
         plan.append((m, "permuted", 1, SEEDS_K1))
         plan.append((m, "random", 1, SEEDS_K1))
+        plan.append((m, "gaussian", 1, SEEDS_K1))
+        plan.append((m, "same_split", 1, SEEDS_K1))
         for c in ARMS_K20:
             plan.append((m, c, 20, SEEDS))
     tasks = [(m, c, k, s) for (m, c, k, seeds) in plan for s in seeds]
@@ -158,7 +176,7 @@ if __name__ == "__main__":
     rows = []
     for m in MODELS:
         base = mats[(m, "baseline", 0)]
-        for c, k in [("same", 1), ("permuted", 1), ("random", 1)] + [(c, 20) for c in ARMS_K20]:
+        for c, k in [("same", 1), ("permuted", 1), ("random", 1), ("gaussian", 1), ("same_split", 1)] + [(c, 20) for c in ARMS_K20]:
             arm = mats[(m, c, k)]
             nb = len(arm)
             pp_arm, pp_base = arm.mean(axis=0), base[:nb].mean(axis=0)
@@ -216,7 +234,7 @@ if __name__ == "__main__":
                           "gains_pp_k20": {c: [float(k20.loc[c, "gain_pp"]), float(k20.loc[c, "ci95_lo"]),
                                                float(k20.loc[c, "ci95_hi"])] for c in ARMS_K20},
                           "k1_gain_pp": {c: [float(x) for x in sel[(sel.k == 1) & (sel.condition == c)][
-                              ["gain_pp", "ci95_lo", "ci95_hi"]].iloc[0]] for c in ("same", "permuted", "random")},
+                              ["gain_pp", "ci95_lo", "ci95_hi"]].iloc[0]] for c in ("same", "permuted", "random", "gaussian", "same_split")},
                           "same_label_k1_acc_pct": float(sel[(sel.k == 1) & (sel.condition == "same")].arm_acc_pct.iloc[0]),
                           "same_label_k20_acc_above_eq3_bound": bool(k20.loc["same", "arm_acc_pct"] > bound_pct),
                           "matched_baseline_acc_pct": float(k20["matched_baseline_acc_pct"].iloc[0]),
