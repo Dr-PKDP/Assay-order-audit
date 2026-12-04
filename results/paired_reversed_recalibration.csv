@@ -1,0 +1,10 @@
+calibration,subset,n,implied_baseline_pct,realised_baseline_pct,implied_fused_pct,implied_gain_pp,observed_true_pair_gain_pp
+raw,whole,195,74.71,60.0,92.14,17.42,29.61
+raw,meth_margin<0.6,122,65.07,54.1,90.14,25.07,35.83
+raw,meth_margin<0.4,80,59.84,52.5,89.58,29.74,37.69
+platt,whole,195,61.44,59.49,89.84,28.4,29.61
+platt,meth_margin<0.6,122,55.87,53.28,89.32,33.45,35.83
+platt,meth_margin<0.4,80,53.77,51.25,89.23,35.46,37.69
+isotonic,whole,195,63.3,56.41,90.86,27.56,29.61
+isotonic,meth_margin<0.6,122,54.29,48.36,89.32,35.03,35.83
+isotonic,meth_margin<0.4,80,52.54,43.75,89.21,36.67,37.69
