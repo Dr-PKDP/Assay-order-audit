@@ -164,7 +164,10 @@ if __name__ == "__main__":
             pp_arm, pp_base = arm.mean(axis=0), base[:nb].mean(axis=0)
             for name, mk in subsets.items():
                 idx = np.where(mk)[0]
-                gain, lo, hi = boot_gain((pp_arm - pp_base)[idx], f"{m}|{c}|{k}|{name}")
+                # the default meta-model uses the resampling key of fusion_audit.py, so its
+                # intervals reproduce contrasts.csv; other meta-models get their own stream
+                key = f"{c}|{k}|meta|{name}" if m == "logistic_C1" else f"{m}|{c}|{k}|meta|{name}"
+                gain, lo, hi = boot_gain((pp_arm - pp_base)[idx], key)
                 rows.append({"meta_model": m, "condition": c, "k": k, "subset": name, "n": len(idx),
                              "n_seeds": nb,
                              "arm_acc_pct": round(arm[:, idx].mean() * 100, 2),
@@ -183,10 +186,13 @@ if __name__ == "__main__":
         got = df[(df.meta_model == "logistic_C1") & (df.condition == r.condition) &
                  (df.k == r.k) & (df.subset == "margin<0.6")]
         if len(got) == 1:
-            diff = float(got.gain_pp.iloc[0]) - float(r.delta_pp)
-            checks.append({"condition": r.condition, "k": int(r.k), "published": float(r.delta_pp),
-                           "rerun": float(got.gain_pp.iloc[0]), "diff": round(diff, 2),
-                           "ok": abs(diff) <= HARNESS_TOL_PP})
+            g = got.iloc[0]
+            diff = max(abs(float(g.gain_pp) - float(r.delta_pp)), abs(float(g.ci95_lo) - float(r.ci95_lo)),
+                       abs(float(g.ci95_hi) - float(r.ci95_hi)))
+            checks.append({"condition": r.condition, "k": int(r.k),
+                           "published": [float(r.delta_pp), float(r.ci95_lo), float(r.ci95_hi)],
+                           "rerun": [float(g.gain_pp), float(g.ci95_lo), float(g.ci95_hi)],
+                           "max_abs_diff": round(diff, 2), "ok": diff <= HARNESS_TOL_PP})
     harness_ok = bool(checks) and all(c["ok"] for c in checks)
 
     # Eq. 3 bound and model-implied accuracy of a genuine assay (margin < 0.6, raw calibration).
@@ -218,10 +224,12 @@ if __name__ == "__main__":
         summary["models"][m] = entry
     (OUT / "meta_model_sensitivity_summary.json").write_text(json.dumps(summary, indent=2))
 
-    print(f"\nHARNESS CHECK (logistic_C1 vs published contrasts, tolerance {HARNESS_TOL_PP} pp): "
+    print(f"\nHARNESS CHECK (logistic_C1 gains and 95% CIs vs published contrasts, tolerance {HARNESS_TOL_PP} pp): "
           f"{'PASS' if harness_ok else 'FAIL'}")
     for c in checks:
-        print(f"  {c['condition']:9s} k={c['k']:2d} published {c['published']:+6.2f} rerun {c['rerun']:+6.2f}")
+        pu, ru = c["published"], c["rerun"]
+        print(f"  {c['condition']:9s} k={c['k']:2d} published {pu[0]:+6.2f} ({pu[1]:+.2f}, {pu[2]:+.2f})"
+              f"  rerun {ru[0]:+6.2f} ({ru[1]:+.2f}, {ru[2]:+.2f})")
     show = df[(df.subset == "margin<0.6") & (df.k == 20)].pivot(index="condition", columns="meta_model",
                                                                    values="gain_pp")[MODELS]
     print("\nk = 20 gain over matched mRNA-only (pp), margin<0.6, n=43")
